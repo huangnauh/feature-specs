@@ -62,8 +62,10 @@ Classify each unknown before choosing a spike:
 - `Implementation concern`: A delivery detail that does not change the design. Handle it under the
   plan with `Code -> Verify`; do not create an exploration.
 
-Reclassify when evidence changes the nature of the unknown. Stop implementation only when an
-audit exposes a material requirement decision that remains unresolved and was not delegated.
+Reclassify when evidence changes the nature of the unknown. Apply the
+[technical-correction rules](assets/specs/README.md#evidence-driven-technical-corrections) when
+evidence exposes errors or omissions in specs. Pause affected implementation only for unresolved
+material decisions or missing authorization, not merely to obtain another task dispatch.
 
 Create only the documents required by the selected workflow:
 
@@ -101,6 +103,8 @@ For cross-repository workspace setup, ownership repair, or member-navigation ado
 [references/cross-repo.md](references/cross-repo.md). It describes the optional initializer mode,
 member mapping, navigation, and combined-evidence boundaries. Reuse the core feature templates;
 keep group-specific repository names, contracts, and deployment rules in the group itself.
+Read-only dependencies or small supporting changes elsewhere, such as documentation or SQL,
+do not automatically require workspace specs; a feature can keep its specs in the leading repository.
 Default to one advancing project tab per member, using accepted specs to drive authorized work;
 clarify unclear project responsibilities before implementing the affected change. The installed
 cross-repository rules define the autonomy and writeback boundaries.

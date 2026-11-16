@@ -41,8 +41,9 @@ From the group, run `python3 scripts/open_repo_tab.py --workspace <ID> --repo <N
 Use `--agent claude` for Claude, `--dry-run` for a no-API preview, and optional `--prompt` for a
 ready agent. Member tabs are project tabs, with one advancing tab per project by default; inspect
 and reuse the existing project's tab and agent kind. Orient it to member navigation, the feature
-and authorized scope so it can continue from accepted specs without per-task dispatch. The
-installed [project-tab autonomy rules](../assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress)
+and authorized scope so it can advance that scope from the current delivery record without
+per-task dispatch. The installed
+[project-tab autonomy rules](../assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress)
 own responsibility clarification and writeback. Actual returned pane/agent IDs remain the
 control targets.
 

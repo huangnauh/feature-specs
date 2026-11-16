@@ -60,6 +60,29 @@ Before exploring, classify the unknown:
 - `Technical hypothesis`: run a falsifiable bounded experiment.
 - `Implementation concern`: handle it in the plan with `Code -> Verify`.
 
+## Evidence-driven technical corrections
+
+The executing project owns ongoing technical validation of the specs within its responsibility:
+
+1. Preserve confirmed requirements, constraints, acceptance, and authorization boundaries. Check
+   factual statements, technical hypotheses, and implementation choices against evidence; their
+   filename or a `Validated` status does not make them immutable requirements.
+2. When exploration, implementation, or testing exposes an omission, contradiction, or failure,
+   inspect relevant existing implementations, direct call chains, tests, and target contracts;
+   run a minimal probe when needed. Similar code is a lead whose conditions and applicability
+   must be checked before reuse.
+3. Within authorized scope, correct evidence-backed technical errors without waiting for another
+   task dispatch or coordinator approval when confirmed requirements, acceptance, and public
+   contracts remain unchanged. Update the authoritative design, affected technical statements,
+   delivery plan, implementation, and tests as needed. Correcting a false description of an
+   existing contract does not change that contract. Preserve applicable project review and ADR
+   gates, and record the prior assumption, counterevidence, revised conclusion, and its scope
+   without rewriting historical verification.
+4. Escalate unresolved material choices that change requirements, scope, acceptance, public
+   behavior, authentication boundaries, repository responsibilities, or authorized operations.
+   Ask only for the decision or authorization not already delegated or resolved; pause affected
+   work while clearly owned, independent work can continue.
+
 ## Workflow
 
 ### Design-first
@@ -102,7 +125,9 @@ Plan:
 - `Draft | Ready | In Progress | Verifying | Blocked | Replan Required | Completed`
 
 Set `Replan Required` when evidence invalidates a key assumption or implementation would change an
-accepted contract. Update design before continuing.
+accepted contract. Update design and plan before continuing affected implementation. Apply the
+[technical-correction rules](#evidence-driven-technical-corrections) to determine whether a decision
+or approval is missing; the status itself does not require user or coordinator approval.
 
 ## Bounded explorations
 

@@ -12,8 +12,11 @@ the group, checkout locations, repository responsibilities, existing feature own
 navigation conventions. Check working changes before editing existing guidance.
 
 A recurring repository group can use its own coordination repository. Existing code repositories
-keep their locations and histories; a small one-off cross-repository change can retain its current
-feature owner and add the necessary links instead. New group membership does not imply permission
+keep their locations and histories. Choose each feature's owner by its
+[requirements and delivery responsibilities](../assets/optional/cross-repo/specs/cross-repo.md#ownership).
+Reading other repositories or adding small supporting documentation or SQL changes does not
+automatically require workspace specs; the leading repository can own the feature and link those
+materials. New group membership does not imply permission
 to deploy, change external systems, commit, push, or move existing checkouts.
 
 ## Initialize the coordination files
@@ -134,8 +137,8 @@ user's Codex/Claude preparation choices and their executed scope; they are not u
 
 ## Ownership, conclusions, and evidence
 
-The installed `specs/cross-repo.md` is the project-facing coordination contract. New overall
-requirements, shared contracts, combined delivery, and integration results belong to the owning
+The installed `specs/cross-repo.md` is the project-facing coordination contract. For workspace-owned
+features, overall requirements, shared contracts, combined delivery, and integration results belong to the owning
 workspace feature. Member-internal designs, experiments, local delivery, and raw comparison
 artifacts stay with their code and are referenced, not copied into a second state board.
 

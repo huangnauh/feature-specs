@@ -57,8 +57,10 @@ interfaces, or abstractions.
 - Completion evidence: <...>
 - Design feedback trigger: <...>
 
-Set the plan to `Replan Required` and update design before continuing when evidence invalidates a
-key assumption or implementation would change an accepted contract.
+Set the plan to `Replan Required` when evidence invalidates a key assumption or implementation
+would change an accepted contract. Update design and plan before continuing affected work. Follow the
+[technical-correction rules](../README.md#evidence-driven-technical-corrections) to determine
+whether a decision or approval is missing; this status alone does not require approval.
 
 ## 3. Dependency and patch order
 

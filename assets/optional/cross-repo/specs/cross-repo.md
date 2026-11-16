@@ -5,6 +5,15 @@ delivery rules. This supplement defines how this group distributes those respons
 
 ## Ownership
 
+Choose feature ownership by requirements and delivery responsibilities. A feature led by one
+repository can keep its primary specs there when other repositories only provide read-only
+references or small supporting changes, such as documentation or SQL. Link those materials from
+the owning specs; their presence does not automatically require a workspace feature. Assess the
+need for workspace ownership from shared requirements, contracts, and coordinated delivery,
+rather than the number of repositories read or touched.
+
+For workspace-owned features, distribute the authoritative records as follows:
+
 | Material | Authoritative location |
 | --- | --- |
 | New cross-repository outcome, scope, acceptance, and feature state | Workspace feature `spec.md` |
@@ -40,16 +49,23 @@ Treat a member tab as that project's development tab. By default, one tab advanc
 continue in that tab across tasks and features. Within the user's authorized scope, accepted
 specs establish the project's work without requiring a coordinator to dispatch each task.
 
+When handing off work, provide the intended outcome, relevant specs, authorization boundaries,
+and completion gates. The project tab advances successive executable tasks within that scope
+until the gates are met or remaining work depends on an unresolved decision, dependency, or
+authorization.
+
 On entry or continuation, follow member navigation to the relevant requirements, current contract,
 and authoritative delivery record. Select the next task with clear project responsibility and
 satisfied prerequisites. Independently investigate technical questions, run bounded experiments
 when needed, implement, verify, and write back consequential findings and actual progress.
 
-Correct factual errors and outdated technical conclusions when evidence supports the correction.
-Use the existing design/contract owner and delivery record, including this project's slice in an
-overall plan; a document's authoritative location does not restrict writing to a coordination
-tab. Preserve the core rules for requirement decisions, accepted-contract changes, evidence, and
-event-based writeback.
+Project tabs own ongoing technical validation of their relevant specs. Apply the core
+[technical-correction rules](README.md#evidence-driven-technical-corrections) to investigate and
+correct evidence-backed errors within authorized scope without per-task dispatch or coordinator
+approval. Use the existing design/contract owner and delivery record, including this project's
+slice in an overall plan; a document's authoritative location does not reserve its editing for
+the coordination tab. Preserve the core decision, review/ADR, evidence, and event-based writeback
+boundaries.
 
 If specs leave unclear which project should lead a change or how participating projects divide
 the work, discuss and clarify those responsibilities before implementing that change. Record the
@@ -57,8 +73,12 @@ resolved responsibilities in the existing authoritative documents. Other clearly
 independent work can continue.
 
 The coordination tab handles unresolved responsibilities, cross-project dependencies, shared
-contract alignment, and combined acceptance. Project tabs maintain their own delivery evidence;
-local completion remains separate from whole-feature acceptance.
+contract alignment, and combined acceptance. Use follow-up prompts for new or revised requirements
+or authorization, cross-project contract or dependency updates, and answers to unresolved
+coordination questions. Routine investigation, implementation, testing, and authoritative writeback already
+covered by the authorized scope do not need separate prompts or coordinator approval. Project
+tabs maintain their own delivery evidence; local completion remains separate from whole-feature
+acceptance.
 
 ## Discover and preserve conclusions
 

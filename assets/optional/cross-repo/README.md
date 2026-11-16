@@ -14,7 +14,8 @@ engineering workflows.
 - [AGENTS.md](AGENTS.md): context routing and member-rule discovery.
 
 Document this group's repository responsibilities here after inspecting the actual boundaries.
-Preserve existing feature ownership and document roles. New cross-repository features use
+Preserve existing feature ownership and document roles. Choose ownership by the
+[ownership rules](specs/cross-repo.md#ownership). Workspace-owned features use
 `specs/YYYYMMDD-feature-name/`; member-internal design and evidence stay with the relevant code.
 
 Each member's navigation identifies its responsibility and links to its authoritative delivery

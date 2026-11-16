@@ -40,12 +40,13 @@ agent kind when reopening it. A different agent kind does not itself justify a s
 tab. Ambiguous layouts or occupied shells remain available for manual inspection.
 
 Project tabs follow [project-tab autonomy](specs/cross-repo.md#project-tabs-and-autonomous-progress).
-Accepted specs supply the project's authorized work; individual task dispatch is optional. An
-optional `--prompt` can orient a ready agent to the member navigation, overall feature and
-authorized scope, asking it to continue the next executable task from the current delivery
-record. Verification gates and evidence owners come from those authoritative documents; include
-only missing context or explicit overrides in the prompt. Resolve unclear project responsibilities
-before implementing the affected change.
+Accepted requirements and delivery records supply the project's authorized work. An optional
+`--prompt` can orient a ready agent to the member navigation, feature outcome, authorization
+boundaries, and completion gates, asking it to advance executable tasks across that authorized
+scope from the current delivery record. Further prompts follow the coordination boundaries in
+the autonomy rules. Verification gates and evidence owners come from the authoritative documents;
+include only missing context or explicit overrides in the prompt. Resolve unclear project
+responsibilities before implementing the affected change.
 
 The helper waits for a submitted prompt to settle, bounded by `--timeout-ms` (default 60000).
 It forwards the supplied prompt without injecting these instructions. A returned idle/done state

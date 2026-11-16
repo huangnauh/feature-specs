@@ -15,7 +15,8 @@
 - Before working in a member checkout, read its root and target-path `AGENTS.md` /
   `AGENTS.override.md` guidance. Added write roots do not replace instruction discovery, and this
   workspace's coordination rules do not replace member engineering rules.
-- Preserve existing feature ownership and document roles. New cross-repository features keep
+- Preserve existing feature ownership and document roles. Choose new feature ownership by
+  [requirements and delivery responsibilities](specs/cross-repo.md#ownership). Workspace-owned features keep
   their overall requirements, shared contracts, and combined delivery in this workspace;
   member-internal design, experiments, and local verification stay in their owning repositories.
 - Keep indexes as ownership and link routing only. Write authoritative conclusions to their
