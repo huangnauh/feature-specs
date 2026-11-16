@@ -1,7 +1,7 @@
 # 借鉴 spec-kit 与 Ryugi 的后续改进
 
 - 创建日期：2026-10-20
-- 更新日期：2026-10-27
+- 更新日期：2026-11-15
 - 状态：待推进
 - 分析对象：本地 `/disk/ssd1/tools/spec-kit`，commit `f68ffcab`（2026-10-19）
 - 补充来源：本地 `/disk/ssd1/tools/ryugi/skills`，以及其开发侧 `writing-skills`（2026-10-27）。
@@ -81,10 +81,12 @@ Ryugi 中经用户批准的设计文档和临时 `tasks.md` / `progress.md` 也�
     不把已经结束的探索改写为持续交付日志。
   - 参考：[spec-kit persistence models](/disk/ssd1/tools/spec-kit/docs/concepts/spec-persistence.md:61)。
 
-- [ ] **为初始化器补充最小行为回归验证。** 覆盖首次复制、重复执行幂等、dry-run 不写入、
-  冲突时不覆盖且不创建其他待复制文件，以及不修改 `AGENTS.md`。
+- [x] **为初始化器补充最小行为回归验证。** 覆盖首次复制、重复执行幂等、dry-run 不写入、
+  冲突时不覆盖且不创建其他待复制文件，以及默认单仓模式不修改 `AGENTS.md`。
   - 对象：`scripts/init_feature_specs.py`；使用临时目录，避免引入不必要的测试依赖。
   - 验收：通过实际执行脚本验证退出码和文件结果，不以实现文本断言替代行为测试。
+  - 已落实于 [初始化行为测试](../tests/test_initialization.py)，同时覆盖可选跨仓模式及生成后的启动脚本；
+    测试使用临时 checkout 与替身 Codex，不代表 Agent 行为评估或实际权限验证。
   - 参考：[spec-kit no-overwrite tests](/disk/ssd1/tools/spec-kit/tests/test_setup_plan_no_overwrite.py:114)。
 
 “用场景评估 Skill 的实际效果”候选已细化为

@@ -8,6 +8,9 @@ Use it to initialize or repair a project-local `specs/` workflow, restructure `s
 `design.md` / `plan.md` for a nontrivial tracked feature, or restore the exploration-to-delivery
 boundary when a spike has expanded into implementation.
 
+The same skill also supports optional coordination workspaces for repository groups, including
+member navigation and combined evidence. Group-specific contracts and history stay in the group.
+
 ## When to use
 
 | Use | Do not use |
@@ -16,6 +19,7 @@ boundary when a spike has expanded into implementation.
 | Material requirement or design changes | Local bug fixes, tests, progress reporting |
 | Explicit feature-spec requests | Verification that already has a project path |
 | Spike exit / delivery promotion boundaries | One-off reversible `Code → Verify` changes |
+| Repository-group setup or ownership/navigation repair | Routine cross-repository work under an established group workflow |
 
 Once a project-local specs workflow exists, follow it directly for day-to-day work. Do not
 initialize `specs/` merely because this skill is available.
@@ -67,7 +71,7 @@ python3 scripts/init_feature_specs.py --dry-run /path/to/repo
 python3 scripts/init_feature_specs.py /path/to/repo
 ```
 
-The initializer:
+The default single-project mode:
 
 - Copies only core assets: `specs/README.md` and `spec` / `design` / `plan` templates
 - Refuses to overwrite files that differ from the bundled copies
@@ -83,6 +87,58 @@ After initialization:
    (`assets/demo/zh-CN/` is a non-authoritative Simplified Chinese example; `assets/specs/` is
    the semantic source of truth).
 
+## Optional cross-repository mode
+
+Use `$feature-specs` to set up a repository group, or initialize its coordination files directly:
+
+```bash
+python3 scripts/init_feature_specs.py /path/to/group-workspace --cross-repo \
+  --repo api=../service-api --repo worker=../worker --repo deploy=../deploy --dry-run
+
+python3 scripts/init_feature_specs.py /path/to/group-workspace --cross-repo \
+  --repo api=../service-api --repo worker=../worker --repo deploy=../deploy
+```
+
+Member paths resolve from the workspace root and may also be absolute. Members must already be
+Git checkouts; the new coordination directory may be absent. Preview does not create it.
+
+This mode adds a `repositories.json` member map, root guidance, a feature/evidence index, a
+cross-repository workflow supplement, and a standalone Codex launcher alongside the core templates.
+The same conflict checks apply to all generated files. It does not modify member files or run Git.
+
+Complete adoption by documenting repository responsibilities, localizing prose, registering
+existing feature owners, and connecting member-local navigation. A member can belong to several
+groups through one local navigation page. See [the cross-repository guide](references/cross-repo.md).
+
+From the generated workspace, preview or start a session with:
+
+```bash
+python3 scripts/start_codex.py --dry-run
+python3 scripts/start_codex.py
+```
+
+Routine work then follows the group's local guidance. The workspace and launcher operate without
+access to the skill installation or any particular existing coordination repository.
+
+Member navigation links each feature to this repository's responsibility and authoritative
+delivery record, or directly to its slice in the overall plan. An independent local feature may
+have local specs; a small contribution need not duplicate the entire spec/design/plan set.
+
+### Optional Herdr member tabs
+
+Add `--herdr` to the cross-repository initialization command to install `HERDR.md`, `herdr.json`
+and `scripts/open_repo_tab.py`. From the generated group:
+
+```bash
+python3 scripts/open_repo_tab.py --workspace <Herdr-workspace-ID> --repo api --agent codex --dry-run
+python3 scripts/open_repo_tab.py --workspace <Herdr-workspace-ID> --repo api --agent codex
+```
+
+The optional tool opens only the selected member, reuses its managed tab/conversation, and can
+submit an explicit `--prompt` to a ready agent. Agent-specific shell preparation belongs in group
+configuration. Success, approval, startup failure and timeout all leave the development tab and
+agent open for later interaction. See [Herdr adoption](references/herdr.md).
+
 ## Repository layout
 
 ```text
@@ -96,10 +152,17 @@ feature-specs/
 │   │       ├── spec.md
 │   │       ├── design.md
 │   │       └── plan.md
-│   ├── optional/exploration.md   # Optional bounded-spike template
+│   ├── optional/
+│   │   ├── exploration.md       # Optional bounded-spike template
+│   │   ├── cross-repo/          # Optional coordination files and standalone launcher
+│   │   └── herdr/               # Optional member-tab guide, configuration and helper
 │   └── demo/zh-CN/               # Example Chinese initialization (non-authoritative)
-├── references/evidence-model.md  # Epistemic labels, unknown classification, evidence class
-└── scripts/init_feature_specs.py # Safe project initializer
+├── references/
+│   ├── evidence-model.md         # Epistemic labels, unknown classification, evidence class
+│   ├── cross-repo.md             # On-demand group setup and repair guidance
+│   └── herdr.md                  # Optional Herdr setup and session-retention rules
+├── scripts/init_feature_specs.py # Safe project/workspace initializer
+└── tests/test_initialization.py  # Initializer and generated-launcher behavior
 ```
 
 ## Project workflow (after init)
@@ -144,6 +207,17 @@ corresponding design `Validated` and create a plan (or the project’s equivalen
 3. Keep project-specific protocol, module, test, and deployment rules in the repository—not in
    this skill.
 
+## Validation
+
+Run the initializer and generated-launcher behavior tests with Python 3.9+:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+These tests use temporary local checkouts and a fake Codex executable. They verify file and
+argument behavior, not agent decisions, effective sandbox permissions, or real integration results.
+
 ## Documentation
 
 | Doc | Language |
@@ -153,6 +227,8 @@ corresponding design `Validated` and create a plan (or the project’s equivalen
 | [SKILL.md](SKILL.md) | Skill rules for agents |
 | [assets/specs/README.md](assets/specs/README.md) | Project-facing specs workflow |
 | [references/evidence-model.md](references/evidence-model.md) | Evidence and decision model |
+| [references/cross-repo.md](references/cross-repo.md) | Optional repository-group adoption |
+| [references/herdr.md](references/herdr.md) | Optional Herdr member tabs |
 
 ## License
 

@@ -1,0 +1,68 @@
+# Cross-repository workflow supplement
+
+The [core workflow](README.md) owns the shared requirement, design, exploration, status, and
+delivery rules. This supplement defines how this group distributes those responsibilities.
+
+## Ownership
+
+| Material | Authoritative location |
+| --- | --- |
+| New cross-repository outcome, scope, acceptance, and feature state | Workspace feature `spec.md` |
+| Shared contract, provider/caller responsibilities, compatibility, and cross-repository reasoning | Workspace feature `design.md` |
+| Combined slices, dependencies, release order, integration gates, and overall delivery | Workspace feature `plan.md` |
+| Member-internal design, local delivery, and local verification | Member's established records |
+| Member-specific experiment, benchmark scripts, and raw outputs | Member repository, linked from its current design or plan |
+| A combined experiment and its process evidence | Owning workspace feature, when actually needed |
+| Feature discovery | This workspace's index and member navigation; links rather than duplicate state |
+
+Existing features retain their documented owners and filenames, including repositories where
+`plan.md` means design and another document owns delivery. A workspace plan references member
+subplans instead of maintaining the same tasks twice. Each execution result has one owning record.
+
+A small member contribution can remain a slice in the overall plan without another full set of
+local specs. A separately designed and delivered member feature can have its own local specs.
+In both cases, the member's local navigation links feature -> responsibility -> local delivery
+record or overall slice -> overall feature. Read that record's current work, blockers and valid
+verification when entering from the member. Do not copy status into navigation or equate member
+completion with overall acceptance.
+
+Use the core feature templates. In cross-repository features, additionally identify:
+
+- spec: participating repositories, their responsibilities, and relationships to existing features;
+- design: contract provider/caller, field and identity ownership, failures/retries, compatible
+  version combinations, and conclusions derived from member evidence;
+- plan: member changes/PRs, dependency and release order, rollback boundaries, combined gates,
+  and links to local delivery records.
+
+## Discover and preserve conclusions
+
+Start from the topic index and current acceptance/contract and delivery slice. Inspect historical
+experiments and raw outputs through their specific evidence links when needed.
+
+When an experiment ends, write its consequential conclusion and scope back to the owning current
+design or long-lived contract document. Keep the original experiment as historical evidence. When
+later evidence invalidates a conclusion, update the current owner and add a supersession link to
+the old record. Changing ownership requires updating both old routes and callers' references.
+
+Members may belong to multiple groups. Use one member-local navigation document listing relevant
+groups by topic; root guidance points there. Each feature still has one authoritative owner.
+
+## Combined evidence and acceptance
+
+Record the dimensions material to the claim:
+
+- each actual participating repository's base revision, `clean | dirty`, and relevant changes;
+  preserve a diff/patch identity when exact reproduction affects the conclusion;
+- runtime path, dependency/backend versions, configuration, environment, and test input identity;
+- for comparisons, frozen cases/datasets, expectations and scoring rules, actual model/engine,
+  parameters, prompt/configuration identity, and variables controlled or changed;
+- executed action and result, artifact links, unexecuted checks, and residual risk;
+- for deployment acceptance, actual released artifacts and configuration combination.
+
+Use the core evidence classes. A member's unit tests do not prove a combined contract; an older
+deployment result does not establish current environment state. A later commit must be labeled as
+the retained result rather than substituted for the original execution snapshot.
+
+Only completion of the required combined gates and acceptance justifies overall completion.
+Apply the core event-based writeback rules; ordinary retries and command output do not create a
+second status board.

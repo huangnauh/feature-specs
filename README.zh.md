@@ -6,6 +6,8 @@
 用于在项目中初始化或修复本地 `specs/` 工作流，为非平凡已跟踪功能创建或重构 `spec.md` /
 `design.md` / `plan.md`，或在有界探索膨胀为实施时恢复「探索 → 交付」阶段边界。
 
+同一个 skill 还支持可选的跨仓库协调模式，提供成员导航与组合证据规则；各组的业务契约和历史材料由该组维护。
+
 ## 何时使用
 
 | 适用 | 不适用 |
@@ -14,6 +16,7 @@
 | 需求或设计发生实质变化 | 局部 bug 修复、测试、进度记录 |
 | 用户明确要求 feature-spec | 已有项目路径可走的验证 |
 | 探索退出 / 交付提升边界 | 可安全走 `Code → Verify` 的一次性局部改动 |
+| 仓库组初始化、归属或导航修复 | 已有协调规则下的日常跨仓开发 |
 
 项目本地 specs 工作流建立后，日常实现、测试、修复、进度与验证直接遵循该工作流；
 不要仅因 skill 可用就初始化 `specs/`。
@@ -64,7 +67,7 @@ python3 scripts/init_feature_specs.py --dry-run /path/to/repo
 python3 scripts/init_feature_specs.py /path/to/repo
 ```
 
-初始化器行为：
+默认单仓模式行为：
 
 - 仅复制核心资产：`specs/README.md` 与 `spec` / `design` / `plan` 模板
 - 拒绝覆盖与内置副本内容不同的文件
@@ -77,6 +80,54 @@ python3 scripts/init_feature_specs.py /path/to/repo
 3. 用于真实功能前，删掉无关占位内容。
 4. 按仓库文档语言本地化新建 prose（`assets/demo/zh-CN/` 是非权威的简体中文示例；
    语义真源为 `assets/specs/`）。
+
+## 可选的跨仓库模式
+
+可以直接让 `$feature-specs` 为指定仓库组建立协调工作流，也可以从本项目执行：
+
+```bash
+python3 scripts/init_feature_specs.py /path/to/group-workspace --cross-repo \
+  --repo api=../service-api --repo worker=../worker --repo deploy=../deploy --dry-run
+
+python3 scripts/init_feature_specs.py /path/to/group-workspace --cross-repo \
+  --repo api=../service-api --repo worker=../worker --repo deploy=../deploy
+```
+
+成员路径相对于协调仓库根目录解析，也可使用绝对路径；成员必须是已有 Git checkout。
+协调目录可以尚不存在，dry-run 不会创建它。
+
+跨仓模式在核心模板之外生成 `repositories.json`、根目录协作规则、功能与证据索引、跨仓流程补充，
+以及可独立运行的 Codex 启动脚本。所有文件沿用冲突时拒绝覆盖的规则；初始化器不修改成员仓库，不执行 Git。
+
+完成接入还需按实际情况填写仓库职责、本地化文案、登记已有功能归属，并在成员仓库连接导航。
+同一个成员属于多个组时，在本仓同一导航页面按主题登记各组。详细规则见
+[跨仓库接入指南](references/cross-repo.md)。
+
+在生成的协调仓库运行：
+
+```bash
+python3 scripts/start_codex.py --dry-run
+python3 scripts/start_codex.py
+```
+
+日常工作遵循该组已经落地的规则。生成的工作区和启动脚本不依赖 skill 安装位置，也无需参考某个既有协调仓库。
+
+成员导航需要链接“功能 → 本仓职责 → 本仓交付记录或整体计划中的本仓切片 → 整体功能”。
+独立交付的子功能可以有本仓 specs；简单贡献不必复制整套 spec/design/plan。
+
+### 可选 Herdr 成员 tab
+
+在跨仓初始化命令中增加 `--herdr`，生成 `HERDR.md`、`herdr.json` 和 `scripts/open_repo_tab.py`。
+在生成的协调仓库执行：
+
+```bash
+python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --agent codex --dry-run
+python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --agent codex
+```
+
+工具只打开选定成员，重复调用会复用其受管理 tab 和会话；可用 `--prompt` 向就绪 agent 派发明确任务。
+各 agent 的 shell 前置命令放在仓库组配置中。成功、审批、启动失败或超时都保留开发 tab 和 agent，
+供后续继续交互。接入细节见 [Herdr 指南](references/herdr.md)。
 
 ## 仓库结构
 
@@ -91,10 +142,17 @@ feature-specs/
 │   │       ├── spec.md
 │   │       ├── design.md
 │   │       └── plan.md
-│   ├── optional/exploration.md   # 可选的有界探索模板
+│   ├── optional/
+│   │   ├── exploration.md       # 可选的有界探索模板
+│   │   ├── cross-repo/          # 可选协调文件及独立启动脚本
+│   │   └── herdr/               # 可选成员 tab 指南、配置与工具
 │   └── demo/zh-CN/               # 中文初始化示例（非权威）
-├── references/evidence-model.md  # 认知标签、未知分类、证据类别
-└── scripts/init_feature_specs.py # 安全的项目初始化脚本
+├── references/
+│   ├── evidence-model.md         # 认知标签、未知分类、证据类别
+│   ├── cross-repo.md             # 按需读取的仓库组接入及修复规则
+│   └── herdr.md                  # 可选 Herdr 接入与会话保留规则
+├── scripts/init_feature_specs.py # 安全的项目/协调工作区初始化器
+└── tests/test_initialization.py  # 初始化器与生成后启动脚本的行为验证
 ```
 
 ## 项目侧工作流（初始化后）
@@ -137,6 +195,17 @@ feature-specs/
 2. 除非用户要求替换或修复，否则遵循现有项目约定。
 3. 协议、模块、测试、部署等项目规则放在仓库内，不写进本 skill。
 
+## 验证
+
+使用 Python 3.9+ 执行初始化器及生成后启动脚本的行为测试：
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+测试使用临时本地 checkout 和替身 Codex 可执行文件，验证文件与参数行为；
+不代表 Agent 决策、实际沙箱权限或真实集成链路已通过验证。
+
 ## 文档
 
 | 文档 | 语言 |
@@ -146,6 +215,8 @@ feature-specs/
 | [SKILL.md](SKILL.md) | 面向 Agent 的 skill 规则 |
 | [assets/specs/README.md](assets/specs/README.md) | 安装到项目后的 specs 工作流说明 |
 | [references/evidence-model.md](references/evidence-model.md) | 证据与决策模型 |
+| [references/cross-repo.md](references/cross-repo.md) | 可选仓库组工作流接入 |
+| [references/herdr.md](references/herdr.md) | 可选 Herdr 成员 tab |
 
 中文初始化形态可参考 [assets/demo/zh-CN/](assets/demo/zh-CN/)，
 其中 `specs/README.md` 与 `AGENTS.md` 为示例，不替代 `assets/specs/` 语义真源。

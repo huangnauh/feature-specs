@@ -1,6 +1,6 @@
 ---
 name: feature-specs
-description: Initialize or repair an evidence-driven specs workflow, remove duplicated fact sources, create or restructure spec.md, design.md, and plan.md for a nontrivial tracked feature, or restore the exploration-to-delivery phase boundary when a bounded spike has expanded into implementation. Use for workflow adoption, material requirement or design changes, workflow repair, and explicit feature-spec requests. Do not use for routine implementation, tests, local bug fixes, progress reporting, or verification under an established project workflow.
+description: Initialize or repair evidence-driven specs workflows for a repository or a cross-repository group, clarify authoritative feature ownership, create or restructure spec.md, design.md, and plan.md, or restore exploration-to-delivery boundaries. Use for workflow adoption or repair, material requirement or design changes, explicit feature-spec requests, and cross-repository workspace setup. Follow established project workflows directly for routine implementation, tests, local fixes, progress, and verification.
 ---
 
 # Feature Specs
@@ -76,7 +76,7 @@ Create only the documents required by the selected workflow:
 Never add a second task board that duplicates plan progress. If a project already has one, treat
 its documented fact-source rules as authoritative.
 
-## Initialize a New Project
+## Initialize a Single Project
 
 Run the safe initializer from the skill directory:
 
@@ -94,6 +94,19 @@ After initialization:
 2. Add one routing sentence to the repository `AGENTS.md` only if it does not already point to
    `specs/README.md`.
 3. Remove irrelevant placeholders before using a template for a real feature.
+
+## Initialize or Repair a Repository Group
+
+For cross-repository workspace setup, ownership repair, or member-navigation adoption, read
+[references/cross-repo.md](references/cross-repo.md). It describes the optional initializer mode,
+member mapping, navigation, and combined-evidence boundaries. Reuse the core feature templates;
+keep group-specific repository names, contracts, and deployment rules in the group itself.
+
+For user-requested Herdr member-tab adoption, also read [references/herdr.md](references/herdr.md).
+Keep development tabs and agent conversations open for later user interaction after work settles.
+
+Once a group has local guidance, use it directly for routine work. Merely touching several
+repositories does not require reinitialization or loading this reference.
 
 ## Maintain Fact Sources
 

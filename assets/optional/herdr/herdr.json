@@ -1,0 +1,12 @@
+{
+  "agents": {
+    "codex": {
+      "before_start": [],
+      "args": []
+    },
+    "claude": {
+      "before_start": [],
+      "args": []
+    }
+  }
+}
