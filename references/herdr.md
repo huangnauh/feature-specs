@@ -1,6 +1,6 @@
 # Optional Herdr adoption
 
-Read this only for user-requested Herdr member tabs or their integration into a repository group.
+Read this for Herdr member-tab adoption or environment-based routing in a repository group.
 For existing groups, prefer their local HERDR.md and member navigation. This mode supplements the
 [cross-repository workflow](cross-repo.md); it does not replace feature ownership with terminal state.
 
@@ -11,30 +11,40 @@ It installs `HERDR.md`, `herdr.json` and `scripts/open_repo_tab.py`; ordinary mo
 For an adapted existing group, review and copy only missing optional files rather than overwrite
 its core guidance with the initializer. Localize the installed guide to its established language.
 
-The group owns `herdr.json`:
+Keep portable group defaults in `herdr.json`. Machine-specific shell preparation and native CLI
+workarounds belong outside repositories, in `$XDG_CONFIG_HOME/feature-specs/herdr.json` (default
+`~/.config/feature-specs/herdr.json`). Both use `agents.<kind>.before_start` and `agents.<kind>.args`.
+Host fields override group fields independently; arrays replace, `[]` clears and omission inherits.
+See the installed [HERDR.md asset](../assets/optional/herdr/HERDR.md) for discovery and launch semantics.
 
-- `agents.codex.before_start` and `agents.claude.before_start`: shell command arrays for the
-  requested agent, empty in generic assets;
-- each agent's `args`: native CLI arguments, also empty by default.
-
-Apply user-authorized host preparation here. A host that requires proxy preparation only for
-Codex can use `before_start: ["proxy"]` for Codex and leave Claude's list empty. If a shared
-Codex daemon carries stale pane context, configure native `--no-daemon` after validating that
-launch path locally. Keep these choices in the group configuration, outside universal defaults.
-The [bootstrap exploration](../explorations/20261116-herdr-agent-proxy-bootstrap.md) is a concrete
-host-specific example, not a requirement for other groups.
+When migrating an existing group, preserve its effective host settings in the local profile before
+removing them from group config and shared instructions. Do not distribute that profile through
+the initializer or assume either agent's preparation is fixed across machines. The
+[bootstrap exploration](../explorations/20261116-herdr-agent-proxy-bootstrap.md) remains historical
+evidence about one host, not a portable configuration recipe.
 
 ## Operate the requested group
 
+Use the installed group's HERDR.md to select Herdr automatically for authorized cross-repository
+development when running inside usable Herdr, unless the user opts out or forbids delegation/new
+tabs. Adoption of that rule authorizes task-scoped member tabs without another Herdr request;
+it does not authorize unrelated tasks or native subagents. Outside Herdr or when its runtime is
+unavailable/incompatible, continue the ordinary cross-repository workflow and report the fallback.
+
 Read the release-matched `herdr --skill` if not already loaded. Verify `HERDR_ENV=1`, runtime
-compatibility and installed syntax. Do not create layout unless the user requested it. Choose
-the intended server and workspace explicitly; do not infer ownership from a stale inherited pane
-ID or another client's focused tab. A new workspace, when requested, uses the coordination cwd.
+compatibility and installed syntax. The detailed selection and workspace rules live in the
+installed [HERDR.md asset](../assets/optional/herdr/HERDR.md). Missing optional files are installed
+during authorized setup/repair, not by reinitializing an established group on each routine task.
+Environment selection happens in the agent workflow; the helper still requires explicit IDs.
 
 From the group, run `python3 scripts/open_repo_tab.py --workspace <ID> --repo <NAME> --agent codex`.
 Use `--agent claude` for Claude, `--dry-run` for a no-API preview, and optional `--prompt` for a
-specific ready-agent task. Include the local progress route, owning contract, slice, write scope,
-verification gate and evidence owner. Actual returned pane/agent IDs remain the control targets.
+ready agent. Member tabs are project tabs, with one advancing tab per project by default; inspect
+and reuse the existing project's tab and agent kind. Orient it to member navigation, the feature
+and authorized scope so it can continue from accepted specs without per-task dispatch. The
+installed [project-tab autonomy rules](../assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress)
+own responsibility clarification and writeback. Actual returned pane/agent IDs remain the
+control targets.
 
 The helper opens only the selected member. It reuses the matching managed tab and live agent,
 preserving the conversation. A changed/ambiguous layout, mismatched cwd or agent kind, busy shell,

@@ -21,8 +21,13 @@ Each member's navigation identifies its responsibility and links to its authorit
 record or owning overall-plan slice. Enter through that route to recover local progress without
 copying state into the index. A small member slice does not require another full specs directory.
 
-If the optional Herdr files are installed, use the local `HERDR.md` for selected member tabs.
-They retain the live agent and tab after work settles, for continued user interaction.
+By default, each project advances in one project tab, using accepted specs to select and complete
+its authorized work. Clarify unclear project responsibilities before implementing the affected
+change. See [project-tab autonomy](specs/cross-repo.md#project-tabs-and-autonomous-progress).
+
+If the optional Herdr files are installed, the local `HERDR.md` selects member tabs automatically
+for cross-repository development inside usable Herdr. User opt-out takes precedence; other
+environments use the ordinary workflow. Tabs and live conversations remain open for continuation.
 
 ## Start a coordination session
 

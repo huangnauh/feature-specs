@@ -27,6 +27,22 @@ def string_list(settings, key):
     return value
 
 
+def agent_settings(workspace, kind):
+    configuration_directory = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    host_config = (configuration_directory.expanduser() / "feature-specs/herdr.json").resolve()
+    paths = [workspace / "herdr.json"]
+    if host_config.exists():
+        paths.append(host_config)
+    settings = {}
+    for path in paths:
+        config = json.loads(path.read_text(encoding="utf-8"))
+        agents = config["agents"]
+        if not isinstance(agents, dict) or not isinstance(agents.get(kind, {}), dict):
+            raise ValueError(f"agents and selected agent settings must be objects: {path}")
+        settings.update(agents.get(kind, {}))
+    return settings, paths
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", required=True, help="Explicit Herdr workspace ID.")
@@ -51,8 +67,8 @@ def main():
         checkout = (workspace / Path(path).expanduser()).resolve()
         if not checkout.is_dir() or not (checkout / ".git").exists():
             raise ValueError(f"member checkout is missing or has no .git entry: {checkout}")
-        config = json.loads((workspace / "herdr.json").read_text(encoding="utf-8"))
-        settings = config["agents"][args.agent]
+        settings, config_paths = agent_settings(workspace, args.agent)
+        outcome["config_files"] = [str(path) for path in config_paths]
         preparation = string_list(settings, "before_start")
         native_args = string_list(settings, "args")
         if args.agent == "codex":

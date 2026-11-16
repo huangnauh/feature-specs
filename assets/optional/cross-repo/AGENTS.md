@@ -8,6 +8,10 @@
 - Each member's navigation must route the feature to its own responsibility and authoritative
   delivery record or overall-plan slice. Recover current work, blockers and verification there;
   local completion and whole-feature acceptance remain separate claims.
+- Treat a member tab as a project tab, with one tab advancing each project by default. Follow
+  [project-tab autonomy](specs/cross-repo.md#project-tabs-and-autonomous-progress): progress from
+  accepted specs within the authorized scope without per-task dispatch, and clarify unclear
+  project responsibilities before implementing the affected change.
 - Before working in a member checkout, read its root and target-path `AGENTS.md` /
   `AGENTS.override.md` guidance. Added write roots do not replace instruction discovery, and this
   workspace's coordination rules do not replace member engineering rules.
@@ -20,6 +24,7 @@
 - Record actual participating revisions, dirty change scope, configuration, and test inputs for
   combined evidence. Local completion, integration verification, and deployment acceptance are
   separate claims. A later commit is a retained outcome, not a historical execution snapshot.
-- If optional Herdr tooling is installed and requested, follow the local `HERDR.md`. Leave member
-  development tabs and agent conversations open after work or waits settle; closing them requires
-  an explicit user request.
+- For cross-repository development with optional Herdr tooling installed, follow the local
+  `HERDR.md` environment-selection rule: use member tabs automatically inside usable Herdr unless
+  the user opts out. Outside it, follow the ordinary workflow. Leave development tabs and agent
+  conversations open after work or waits settle; closing them requires an explicit user request.

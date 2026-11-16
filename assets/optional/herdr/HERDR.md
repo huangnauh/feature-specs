@@ -1,14 +1,31 @@
 # Optional Herdr member tabs
 
-Use this only when the user requests Herdr organization or delegation. It requires a compatible
-running Herdr session; behavior is tested against Herdr 0.9.5 on Linux. Read `herdr --skill`
-before controlling the session, and check the installed CLI rather than assuming newer syntax.
+This optional group integration selects Herdr automatically for authorized cross-repository
+development inside a usable Herdr session. Behavior is tested against Herdr 0.9.5 on Linux.
+
+## Select by environment
+
+Apply this routing when the task needs work in member repositories. First honor any user opt-out,
+no-delegation or no-new-tabs instruction. For a qualifying task, check `HERDR_ENV=1` and the
+installed `herdr` executable, read `herdr --skill`, then use `herdr status` to verify a running,
+compatible server. Use member tabs without requiring another mention of Herdr. This adopted rule
+is prior authorization for task-scoped member agents, not for unrelated tasks or native subagents.
+Explanations, navigation-only reads and simple local edits follow their ordinary workflow.
+
+Outside Herdr, or if the CLI/server is unavailable or incompatible, continue the ordinary
+cross-repository workflow and briefly report the fallback. Do not start, restart or upgrade a
+server to satisfy automatic selection. Missing optional files are handled during authorized
+group setup/repair; routine tasks do not reinitialize the workspace.
 
 ## Open a member
 
-Choose the intended Herdr workspace explicitly. If creating one is requested, use
-`herdr workspace create --cwd <coordination-root> --label <group-name> --no-focus` and take the
-workspace ID from its JSON response. Then, from this coordination repository:
+Discover the group's workspace through live workspace/pane information and the coordination cwd;
+do not use another client's focus or assume inherited pane IDs are current. Reuse an unambiguous
+matching workspace. If none exists, this routing rule authorizes creating one for the requested
+development with `herdr workspace create --cwd <coordination-root> --label <group-name> --no-focus`.
+Ask for selection if several candidates remain ambiguous. Open only the members needed for the
+task, and pass the actual returned workspace ID explicitly to the helper. From the coordination
+repository:
 
 ```bash
 python3 scripts/open_repo_tab.py --workspace <workspace-id> --repo <member-name> --agent codex --dry-run
@@ -16,26 +33,43 @@ python3 scripts/open_repo_tab.py --workspace <workspace-id> --repo <member-name>
 python3 scripts/open_repo_tab.py --workspace <workspace-id> --repo <member-name> --agent claude
 ```
 
-Only the selected repository is opened. The helper identifies its own tab by repository and agent
-label, reuses a matching live conversation, and does not send shell preparation into a running
-agent. Ambiguous layouts or occupied shells remain available for manual inspection.
+Use each member tab as its project tab, with one tab advancing each project by default. Inspect
+live project tabs before opening one, and continue in the existing tab across tasks and features.
+The helper matches its managed tabs by repository and agent label; choose the existing tab's
+agent kind when reopening it. A different agent kind does not itself justify a second advancing
+tab. Ambiguous layouts or occupied shells remain available for manual inspection.
 
-An optional `--prompt` submits a task to a ready agent and waits for a settled state, bounded by
-`--timeout-ms` (default 60000). Include the member navigation/overall feature, assigned slice,
-write scope, verification gate and evidence owner in that task. A returned idle/done state is not
-proof of feature acceptance; inspect the result and actual verification evidence.
+Project tabs follow [project-tab autonomy](specs/cross-repo.md#project-tabs-and-autonomous-progress).
+Accepted specs supply the project's authorized work; individual task dispatch is optional. An
+optional `--prompt` can orient a ready agent to the member navigation, overall feature and
+authorized scope, asking it to continue the next executable task from the current delivery
+record. Verification gates and evidence owners come from those authoritative documents; include
+only missing context or explicit overrides in the prompt. Resolve unclear project responsibilities
+before implementing the affected change.
+
+The helper waits for a submitted prompt to settle, bounded by `--timeout-ms` (default 60000).
+It forwards the supplied prompt without injecting these instructions. A returned idle/done state
+is not proof of feature acceptance; inspect the result and actual verification evidence.
 
 ## Agent-specific preparation
 
-`herdr.json` owns native agent arguments and `before_start` shell commands. Its generic defaults
-are empty. Configure these from the user's group/host instructions; no model is selected by the
-helper. Preparation executes in the target interactive shell and must complete successfully
-before agent startup. Codex and Claude have separate settings.
+The helper loads group `herdr.json`, then an optional host profile at
+`$XDG_CONFIG_HOME/feature-specs/herdr.json` (default `~/.config/feature-specs/herdr.json`). The host
+profile is outside repositories and can serve multiple groups on this machine. The initializer
+does not create or copy it to another machine. Group defaults are empty in the bundled assets.
 
-For a host that explicitly requires proxy preparation only for Codex, configure Codex
-`before_start` as `["proxy"]` and leave Claude's list empty. This is not a universal requirement.
-On a host where a shared Codex daemon carries stale pane context, `--no-daemon` can be configured
-in Codex's `args` after validating that launch path. Do not silently change a running daemon.
+Both files use `agents.codex` and `agents.claude`, with `before_start` shell-command arrays and
+native CLI `args` arrays. Host fields override the selected agent's group fields independently:
+omission inherits, arrays replace rather than append, and `[]` explicitly clears. Without a host
+profile the group values apply; an omitted field defaults to `[]`. Invalid configuration stops
+before Herdr control. Dry-run output lists the loaded `config_files` and effective launch settings.
+
+Keep only shared defaults in group configuration. Machine-specific proxy setup, shell functions
+and CLI workarounds belong in the host profile after local validation. Either agent may require
+different preparation on another machine; no fixed Codex/Claude proxy rule is imposed here.
+Preparation runs in the target interactive shell and completes before agent startup. No model is
+selected by the helper. Changes apply to new agents; an existing conversation is reused without
+restarting it or rerunning preparation.
 
 ## Preserve continuation
 

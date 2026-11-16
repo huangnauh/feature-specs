@@ -115,6 +115,10 @@ python3 scripts/start_codex.py
 成员导航需要链接“功能 → 本仓职责 → 本仓交付记录或整体计划中的本仓切片 → 整体功能”。
 独立交付的子功能可以有本仓 specs；简单贡献不必复制整套 spec/design/plan。
 
+成员 tab 默认为项目 tab，一个项目默认只有一个 tab 推进。项目 tab 在已授权范围内，依据已接受的
+specs 自主探索、实现、验证、纠错并写回进度，无需逐项派发任务。若变更的负责项目或各项目职责
+不清楚，先讨论澄清，再实施该变更。详见[项目 tab 自主推进规则](assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress)。
+
 ### 可选 Herdr 成员 tab
 
 在跨仓初始化命令中增加 `--herdr`，生成 `HERDR.md`、`herdr.json` 和 `scripts/open_repo_tab.py`。
@@ -126,8 +130,17 @@ python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --age
 ```
 
 工具只打开选定成员，重复调用会复用其受管理 tab 和会话；可用 `--prompt` 向就绪 agent 派发明确任务。
-各 agent 的 shell 前置命令放在仓库组配置中。成功、审批、启动失败或超时都保留开发 tab 和 agent，
+本机专用的 shell 前置命令放在仓库外的主机配置中。成功、审批、启动失败或超时都保留开发 tab 和 agent，
 供后续继续交互。接入细节见 [Herdr 指南](references/herdr.md)。
+
+仓库组 `herdr.json` 只保存共享默认值；本机配置从 `$XDG_CONFIG_HOME/feature-specs/herdr.json`
+读取（默认 `~/.config/feature-specs/herdr.json`），分别配置 Codex 和 Claude。主机配置按字段覆盖，
+数组整体替换，`[]` 清除继承值，省略字段则沿用组默认值。新机器没有该文件时使用组默认值。
+可通过 `--dry-run` 查看生效的前置命令、原生参数和已加载配置路径。
+
+安装后，Agent 在跨仓开发时自动检测 `HERDR_ENV=1` 及 CLI/server 是否可用兼容，按任务需要打开或复用成员 tab；
+用户明确禁用时优先遵从，其他环境沿用普通跨仓流程。在 Herdr 中让 skill 初始化仓库组时默认包含 `--herdr`；
+直接运行初始化器仍由显式参数决定输出。
 
 ## 仓库结构
 
@@ -152,7 +165,9 @@ feature-specs/
 │   ├── cross-repo.md             # 按需读取的仓库组接入及修复规则
 │   └── herdr.md                  # 可选 Herdr 接入与会话保留规则
 ├── scripts/init_feature_specs.py # 安全的项目/协调工作区初始化器
-└── tests/test_initialization.py  # 初始化器与生成后启动脚本的行为验证
+└── tests/
+    ├── test_initialization.py    # 初始化器与生成后启动脚本的行为验证
+    └── test_herdr_tabs.py        # 可选 Herdr 生命周期与启动准备验证
 ```
 
 ## 项目侧工作流（初始化后）
@@ -197,14 +212,14 @@ feature-specs/
 
 ## 验证
 
-使用 Python 3.9+ 执行初始化器及生成后启动脚本的行为测试：
+使用 Python 3.9+ 执行初始化器、生成后启动脚本及可选 Herdr 工具的行为测试：
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-测试使用临时本地 checkout 和替身 Codex 可执行文件，验证文件与参数行为；
-不代表 Agent 决策、实际沙箱权限或真实集成链路已通过验证。
+测试使用临时本地 checkout 及替身 Codex/Herdr 可执行文件，验证文件行为、原生参数、准备顺序、
+会话复用和失败后保留；不代表 Agent 决策、实际沙箱权限或真实集成链路已通过验证。
 
 ## 文档
 

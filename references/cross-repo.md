@@ -43,9 +43,11 @@ The optional mode installs the core `specs/README.md` and three feature template
 - `specs/cross-repo.md`: group-level ownership and combined-verification rules;
 - `scripts/start_codex.py`: standalone launcher driven by the member map.
 
-If the user also requests Herdr member tabs, add `--herdr` to the same initialization command.
-This installs the separate optional Herdr assets; follow [Herdr adoption](herdr.md) for setup,
-agent-specific preparation, live session reuse and the tab-retention contract.
+During authorized group setup inside usable Herdr, add `--herdr` unless the user opts out; it is
+also available on explicit request. This installs the separate optional assets. Follow
+[Herdr adoption](herdr.md) for environment selection, agent-specific preparation, live session
+reuse and the tab-retention contract. The initializer itself retains explicit flags and does not
+control Herdr or change its output based on the invoking environment.
 
 The initializer validates members and checks all target conflicts before writing. Matching files
 are unchanged; differing files or file/directory conflicts stop initialization. It does not edit
@@ -79,6 +81,9 @@ For example, adapt this instruction to the actual local navigation path:
 For cross-repository work, start at docs/cross-repo.md, locate the authoritative feature owner,
 and read the relevant current contract and delivery slice. Read other repositories' applicable
 guidance before working there; load historical experiments and raw outputs through evidence links.
+Within the authorized scope, follow the group's project-tab autonomy rules to advance this
+project's accepted specs; clarify unclear project responsibilities before implementation.
+When this group has HERDR.md, follow its environment-selection rule for cross-repository development.
 ```
 
 Each relevant local entry records the feature, this member's responsibility, its authoritative
@@ -119,7 +124,8 @@ For a user-requested Herdr workflow evaluation, see the bounded
 the tested coordination layout, and unresolved runtime-context limits. This is development-side
 evidence, not an installed runtime requirement or an automatic multi-agent mode.
 
-Honor the group's or host's agent-specific shell initialization instructions. With Herdr, run
+Keep shared launch defaults in the group and machine-specific agent preparation in the host
+profile described by [Herdr adoption](herdr.md). With Herdr, run
 the requested setup in the target tab's interactive shell and confirm it completed before
 starting that agent; a separate child shell cannot update the target shell's environment.
 Do not apply one agent's setup to another kind. The development-side
@@ -132,6 +138,12 @@ The installed `specs/cross-repo.md` is the project-facing coordination contract.
 requirements, shared contracts, combined delivery, and integration results belong to the owning
 workspace feature. Member-internal designs, experiments, local delivery, and raw comparison
 artifacts stay with their code and are referenced, not copied into a second state board.
+
+Its [project-tab autonomy rules](../assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress)
+default to one advancing tab per project and let accepted specs drive authorized work without
+per-task dispatch. During adoption, make project responsibilities clear in the existing feature
+documents. Resolve ambiguous responsibility through discussion before the affected implementation;
+do not add a separate task-claim board or infer the implementing project from the specs location.
 
 When an experiment concludes, write its consequential finding and scope into its owning current
 design or long-lived contract; keep historical evidence traceable. Record combined evidence with

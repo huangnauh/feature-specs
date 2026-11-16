@@ -124,6 +124,11 @@ Member navigation links each feature to this repository's responsibility and aut
 delivery record, or directly to its slice in the overall plan. An independent local feature may
 have local specs; a small contribution need not duplicate the entire spec/design/plan set.
 
+By default, each member has one project tab that advances authorized work from accepted specs,
+including investigation, implementation, verification and evidence-based corrections, without
+per-task dispatch. Clarify unclear project responsibilities before implementing the affected
+change. See [project-tab autonomy](assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress).
+
 ### Optional Herdr member tabs
 
 Add `--herdr` to the cross-repository initialization command to install `HERDR.md`, `herdr.json`
@@ -135,9 +140,21 @@ python3 scripts/open_repo_tab.py --workspace <Herdr-workspace-ID> --repo api --a
 ```
 
 The optional tool opens only the selected member, reuses its managed tab/conversation, and can
-submit an explicit `--prompt` to a ready agent. Agent-specific shell preparation belongs in group
-configuration. Success, approval, startup failure and timeout all leave the development tab and
+submit an explicit `--prompt` to a ready agent. Machine-specific shell preparation belongs in a
+host-local profile outside repositories. Success, approval, startup failure and timeout leave the development tab and
 agent open for later interaction. See [Herdr adoption](references/herdr.md).
+
+Shared defaults stay in group `herdr.json`. Host settings are loaded afterward from
+`$XDG_CONFIG_HOME/feature-specs/herdr.json` (default `~/.config/feature-specs/herdr.json`), independently
+for Codex and Claude. Each supplied field replaces the group value; `[]` clears it and omitted
+fields inherit. A new machine without this file uses group defaults. Use `--dry-run` to inspect
+effective preparation, native arguments and loaded configuration paths.
+
+With this integration installed, agents automatically select member tabs for cross-repository
+development when `HERDR_ENV=1` and the CLI/server are usable and compatible. User opt-out takes
+precedence; other environments follow the ordinary workflow. Only members needed for the task
+are opened. During agent-assisted group setup in Herdr, the skill includes `--herdr` by default;
+direct initializer calls still use the explicit flag.
 
 ## Repository layout
 
@@ -162,7 +179,9 @@ feature-specs/
 │   ├── cross-repo.md             # On-demand group setup and repair guidance
 │   └── herdr.md                  # Optional Herdr setup and session-retention rules
 ├── scripts/init_feature_specs.py # Safe project/workspace initializer
-└── tests/test_initialization.py  # Initializer and generated-launcher behavior
+└── tests/
+    ├── test_initialization.py    # Initializer and generated-launcher behavior
+    └── test_herdr_tabs.py        # Optional Herdr lifecycle and preparation behavior
 ```
 
 ## Project workflow (after init)
@@ -209,14 +228,15 @@ corresponding design `Validated` and create a plan (or the project’s equivalen
 
 ## Validation
 
-Run the initializer and generated-launcher behavior tests with Python 3.9+:
+Run the initializer, generated-launcher and optional Herdr behavior tests with Python 3.9+:
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-These tests use temporary local checkouts and a fake Codex executable. They verify file and
-argument behavior, not agent decisions, effective sandbox permissions, or real integration results.
+These tests use temporary local checkouts and substitute Codex/Herdr executables. They verify
+file behavior, native arguments, preparation order, conversation reuse and retention on failures;
+they do not prove agent decisions, effective sandbox permissions or real integration results.
 
 ## Documentation
 

@@ -101,9 +101,17 @@ For cross-repository workspace setup, ownership repair, or member-navigation ado
 [references/cross-repo.md](references/cross-repo.md). It describes the optional initializer mode,
 member mapping, navigation, and combined-evidence boundaries. Reuse the core feature templates;
 keep group-specific repository names, contracts, and deployment rules in the group itself.
+Default to one advancing project tab per member, using accepted specs to drive authorized work;
+clarify unclear project responsibilities before implementing the affected change. The installed
+cross-repository rules define the autonomy and writeback boundaries.
 
-For user-requested Herdr member-tab adoption, also read [references/herdr.md](references/herdr.md).
-Keep development tabs and agent conversations open for later user interaction after work settles.
+For Herdr member-tab adoption, also read [references/herdr.md](references/herdr.md). During
+authorized group setup, include this optional mode when running inside usable Herdr unless the
+user opts out. Installed group guidance should select it automatically for cross-repository
+development in Herdr, without requiring the user to mention Herdr on every task. Keep development
+tabs and agent conversations open for later user interaction after work settles.
+Keep machine-specific shell preparation in the host-local profile described there, outside
+shared group configuration and instructions.
 
 Once a group has local guidance, use it directly for routine work. Merely touching several
 repositories does not require reinitialization or loading this reference.
