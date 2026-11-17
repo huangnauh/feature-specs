@@ -105,15 +105,20 @@ member mapping, navigation, and combined-evidence boundaries. Reuse the core fea
 keep group-specific repository names, contracts, and deployment rules in the group itself.
 Read-only dependencies or small supporting changes elsewhere, such as documentation or SQL,
 do not automatically require workspace specs; a feature can keep its specs in the leading repository.
-Default to one advancing project tab per member, using accepted specs to drive authorized work;
-clarify unclear project responsibilities before implementing the affected change. The installed
-cross-repository rules define the autonomy and writeback boundaries.
+Entry from a single code repository defaults to the current agent completing design and
+implementation there. Apply the [collaboration decision](assets/optional/cross-repo/specs/cross-repo.md#decide-whether-collaboration-is-needed)
+before opening or dispatching other member agents; group membership alone does not trigger them.
+Within a group, default to one group-managed tab per participating project. Reuse that group's
+agents and keep user-opened sessions separate even when they share the checkout. Use accepted
+specs to drive authorized work; clarify unclear project responsibilities before implementing the
+affected change. The installed cross-repository rules define the autonomy and writeback boundaries.
 
 For Herdr member-tab adoption, also read [references/herdr.md](references/herdr.md). During
 authorized group setup, include this optional mode when running inside usable Herdr unless the
-user opts out. Installed group guidance should select it automatically for cross-repository
-development in Herdr, without requiring the user to mention Herdr on every task. Keep development
-tabs and agent conversations open for later user interaction after work settles.
+user opts out. After the collaboration decision establishes a qualifying task, installed group
+guidance should select it automatically in Herdr, without requiring the user to mention Herdr
+on every task. Keep development tabs and agent conversations open for later user interaction
+after work settles.
 Keep machine-specific shell preparation in the host-local profile described there, outside
 shared group configuration and instructions.
 

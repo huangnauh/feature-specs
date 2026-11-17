@@ -115,8 +115,12 @@ python3 scripts/start_codex.py
 成员导航需要链接“功能 → 本仓职责 → 本仓交付记录或整体计划中的本仓切片 → 整体功能”。
 独立交付的子功能可以有本仓 specs；简单贡献不必复制整套 spec/design/plan。
 
-成员 tab 默认为项目 tab，一个项目默认只有一个 tab 推进。项目 tab 在已授权范围内，依据已接受的
-specs 自主探索、实现、验证、纠错并写回进度，无需逐项派发任务。若变更的负责项目或各项目职责
+从单个代码仓进入设计时，默认由当前 agent 在本仓继续设计与开发。打开或派发其他仓库的 agent 前，
+先按[协作触发规则](assets/optional/cross-repo/specs/cross-repo.md#decide-whether-collaboration-is-needed)
+判断是否确需其他仓库参与；属于仓库组、只读依赖或少量配套修改均不自动触发协作。
+
+成员 tab 默认为项目 tab，每个参与项目在当前 group 内默认由一个受管理 tab 推进。项目 tab 在已授权范围内，
+依据已接受的 specs 自主探索、实现、验证、纠错并写回进度，无需逐项派发任务。若变更的负责项目或各项目职责
 不清楚，先讨论澄清，再实施该变更。详见[项目 tab 自主推进规则](assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress)。
 
 ### 可选 Herdr 成员 tab
@@ -129,7 +133,8 @@ python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --age
 python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --agent codex
 ```
 
-工具只打开选定成员，重复调用会复用其受管理 tab 和会话；可用 `--prompt` 向就绪 agent 派发明确任务。
+工具只打开选定成员，优先复用当前 group 创建的受管理 tab 和会话；没有时创建，不复用用户单独打开的 agent，
+即使它使用相同 checkout。可用 `--prompt` 向就绪 agent 派发明确任务。
 本机专用的 shell 前置命令放在仓库外的主机配置中。成功、审批、启动失败或超时都保留开发 tab 和 agent，
 供后续继续交互。接入细节见 [Herdr 指南](references/herdr.md)。
 
@@ -138,7 +143,7 @@ python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --age
 数组整体替换，`[]` 清除继承值，省略字段则沿用组默认值。新机器没有该文件时使用组默认值。
 可通过 `--dry-run` 查看生效的前置命令、原生参数和已加载配置路径。
 
-安装后，Agent 在跨仓开发时自动检测 `HERDR_ENV=1` 及 CLI/server 是否可用兼容，按任务需要打开或复用成员 tab；
+安装后，Agent 先判断任务是否满足协作触发条件，再检测 `HERDR_ENV=1` 及 CLI/server 是否可用兼容，按任务需要打开或复用成员 tab；
 用户明确禁用时优先遵从，其他环境沿用普通跨仓流程。在 Herdr 中让 skill 初始化仓库组时默认包含 `--herdr`；
 直接运行初始化器仍由显式参数决定输出。
 

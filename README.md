@@ -124,10 +124,15 @@ Member navigation links each feature to this repository's responsibility and aut
 delivery record, or directly to its slice in the overall plan. An independent local feature may
 have local specs; a small contribution need not duplicate the entire spec/design/plan set.
 
-By default, each member has one project tab that advances authorized work from accepted specs,
-including investigation, implementation, verification and evidence-based corrections, without
-per-task dispatch. Clarify unclear project responsibilities before implementing the affected
-change. See [project-tab autonomy](assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress).
+When entering design from a single code repository, default to the current agent continuing
+design and implementation locally. Apply the
+[collaboration decision](assets/optional/cross-repo/specs/cross-repo.md#decide-whether-collaboration-is-needed)
+before opening or dispatching other member agents.
+
+Within a group, each participating project defaults to one managed tab that advances authorized
+work from accepted specs, including investigation, implementation, verification and evidence-based
+corrections, without per-task dispatch. Clarify unclear project responsibilities before implementing
+the affected change. See [project-tab autonomy](assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress).
 
 ### Optional Herdr member tabs
 
@@ -139,8 +144,9 @@ python3 scripts/open_repo_tab.py --workspace <Herdr-workspace-ID> --repo api --a
 python3 scripts/open_repo_tab.py --workspace <Herdr-workspace-ID> --repo api --agent codex
 ```
 
-The optional tool opens only the selected member, reuses its managed tab/conversation, and can
-submit an explicit `--prompt` to a ready agent. Machine-specific shell preparation belongs in a
+The optional tool opens only the selected member, reuses this group's managed tab/conversation,
+and creates one when absent, keeping user-opened sessions separate. It can submit an explicit
+`--prompt` to a ready agent. Machine-specific shell preparation belongs in a
 host-local profile outside repositories. Success, approval, startup failure and timeout leave the development tab and
 agent open for later interaction. See [Herdr adoption](references/herdr.md).
 
@@ -150,9 +156,9 @@ for Codex and Claude. Each supplied field replaces the group value; `[]` clears 
 fields inherit. A new machine without this file uses group defaults. Use `--dry-run` to inspect
 effective preparation, native arguments and loaded configuration paths.
 
-With this integration installed, agents automatically select member tabs for cross-repository
-development when `HERDR_ENV=1` and the CLI/server are usable and compatible. User opt-out takes
-precedence; other environments follow the ordinary workflow. Only members needed for the task
+With this integration installed, agents automatically select member tabs for tasks requiring
+collaboration under those rules when `HERDR_ENV=1` and the CLI/server are usable and compatible.
+User opt-out takes precedence; other environments follow the ordinary workflow. Only members needed for the task
 are opened. During agent-assisted group setup in Herdr, the skill includes `--herdr` by default;
 direct initializer calls still use the explicit flag.
 

@@ -25,8 +25,10 @@ evidence about one host, not a portable configuration recipe.
 
 ## Operate the requested group
 
-Use the installed group's HERDR.md to select Herdr automatically for authorized cross-repository
-development when running inside usable Herdr, unless the user opts out or forbids delegation/new
+First apply the group's [collaboration decision](../assets/optional/cross-repo/specs/cross-repo.md#decide-whether-collaboration-is-needed);
+entry from a single code repository defaults to local progress by the current agent. For tasks
+that qualify, use the installed group's HERDR.md to select Herdr automatically when running
+inside usable Herdr, unless the user opts out or forbids delegation/new
 tabs. Adoption of that rule authorizes task-scoped member tabs without another Herdr request;
 it does not authorize unrelated tasks or native subagents. Outside Herdr or when its runtime is
 unavailable/incompatible, continue the ordinary cross-repository workflow and report the fallback.
@@ -39,17 +41,18 @@ Environment selection happens in the agent workflow; the helper still requires e
 
 From the group, run `python3 scripts/open_repo_tab.py --workspace <ID> --repo <NAME> --agent codex`.
 Use `--agent claude` for Claude, `--dry-run` for a no-API preview, and optional `--prompt` for a
-ready agent. Member tabs are project tabs, with one advancing tab per project by default; inspect
-and reuse the existing project's tab and agent kind. Orient it to member navigation, the feature
-and authorized scope so it can advance that scope from the current delivery record without
-per-task dispatch. The installed
+ready agent. Default to one managed tab per project within this group; inspect and reuse this
+group's managed member tab and agent kind, or create one when absent. Keep user-opened sessions
+and other groups' agents separate even when the checkout matches. Orient the managed agent to
+member navigation, the feature and authorized scope so it can advance that scope from the current
+delivery record without per-task dispatch. The installed
 [project-tab autonomy rules](../assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress)
 own responsibility clarification and writeback. Actual returned pane/agent IDs remain the
 control targets.
 
 The helper opens only the selected member. It reuses the matching managed tab and live agent,
 preserving the conversation. A changed/ambiguous layout, mismatched cwd or agent kind, busy shell,
-or working/blocked agent needs inspection rather than taking over unrelated work.
+or working/blocked agent needs inspection; a user's separate session is not a fallback target.
 
 Preparation is executed in the target shell and its completion gates startup. A subprocess in
 another terminal cannot change that shell's environment. Never send proxy commands into an

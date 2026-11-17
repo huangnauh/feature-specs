@@ -31,7 +31,7 @@ def fail(message):
     sys.exit(1)
 method=tuple(a[:2])
 if method==('tab','list'):
-    finish({'tabs':s['tabs']})
+    finish({'tabs':[tab for tab in s['tabs'] if tab['tab_id'].startswith(option('--workspace')+':')]})
 if method==('tab','create'):
     n=len(s['tabs'])+1
     tab={'tab_id':'w-test:t'+str(n),'label':option('--label')}
@@ -40,7 +40,7 @@ if method==('tab','create'):
     s['panes'].append(pane)
     finish({'tab':tab,'root_pane':pane})
 if method==('pane','list'):
-    finish({'panes':s['panes']})
+    finish({'panes':[pane for pane in s['panes'] if pane['pane_id'].startswith(option('--workspace')+':')]})
 if method==('agent','list'):
     finish({'agents':s['agents']})
 if method==('pane','process-info'):
@@ -304,6 +304,59 @@ class HerdrTabTests(unittest.TestCase):
         self.assertEqual(methods.count(["agent", "prompt"]), 2)
         self.assert_retained()
 
+    def test_personal_agent_is_preserved_while_group_agent_is_created_and_reused(self):
+        for kind in ["codex", "claude"]:
+            with self.subTest(agent=kind):
+                personal = {"agent": kind, "name": "personal-" + kind, "pane_id": "w-test:p1",
+                            "cwd": str(self.member), "agent_status": "idle", "interactive_ready": True}
+                self.update_state(
+                    tabs=[{"tab_id": "w-test:t1", "label": "api"}],
+                    panes=[{"pane_id": "w-test:p1", "tab_id": "w-test:t1", "cwd": str(self.member)}],
+                    agents=[personal],
+                )
+                previous_calls = len(self.calls())
+                first = self.open_tab("--agent", kind, "--prompt", "first group task")
+                self.assertEqual(first.returncode, 0, first.stderr)
+                created = json.loads(first.stdout)
+                self.assertFalse(created["reused_tab"] or created["reused_agent"])
+                self.assertNotEqual(created["pane_id"], personal["pane_id"])
+
+                second = self.open_tab("--agent", kind, "--prompt", "next group task")
+                self.assertEqual(second.returncode, 0, second.stderr)
+                reused = json.loads(second.stdout)
+                self.assertTrue(reused["reused_tab"] and reused["reused_agent"])
+                self.assertEqual(reused["pane_id"], created["pane_id"])
+                self.assertEqual(reused["agent_name"], created["agent_name"])
+                state = json.loads(self.state_path.read_text())
+                self.assertEqual(state["agents"][0], personal)
+                self.assertEqual(state["tabs"], [{"tab_id": "w-test:t1", "label": "api"},
+                                                {"tab_id": created["tab_id"], "label": f"fs:api:{kind}"}])
+                calls = self.calls()[previous_calls:]
+                self.assertEqual(sum(call[:2] == ["tab", "create"] for call in calls), 1)
+                self.assertEqual(sum(call[:2] == ["agent", "start"] for call in calls), 1)
+                prompts = [call for call in calls if call[:2] == ["agent", "prompt"]]
+                self.assertEqual([call[2] for call in prompts], [created["pane_id"]] * 2)
+                self.assert_retained()
+
+    def test_other_workspace_managed_agent_is_not_reused(self):
+        other = {"agent": "codex", "name": "other-group", "pane_id": "w-other:p1",
+                 "cwd": str(self.member), "agent_status": "idle", "interactive_ready": True}
+        self.update_state(
+            tabs=[{"tab_id": "w-other:t1", "label": "fs:api:codex"}],
+            panes=[{"pane_id": "w-other:p1", "tab_id": "w-other:t1", "cwd": str(self.member)}],
+            agents=[other],
+        )
+        result = self.open_tab("--prompt", "current group task")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        created = json.loads(result.stdout)
+        self.assertFalse(created["reused_tab"] or created["reused_agent"])
+        self.assertNotEqual(created["pane_id"], other["pane_id"])
+        state = json.loads(self.state_path.read_text())
+        self.assertEqual(state["agents"][0], other)
+        submitted = next(call for call in self.calls() if call[:2] == ["agent", "prompt"])
+        self.assertEqual(submitted[2], created["pane_id"])
+        self.assert_retained()
+
     def test_failed_preparation_keeps_tab_and_does_not_start_agent(self):
         self.update_state(setup_failed=True)
         result = self.open_tab()
@@ -337,6 +390,14 @@ class HerdrTabTests(unittest.TestCase):
 
     def test_working_or_blocked_agent_does_not_receive_new_task(self):
         self.assertEqual(self.open_tab().returncode, 0)
+        state = json.loads(self.state_path.read_text())
+        state["tabs"].append({"tab_id": "w-test:t2", "label": "personal"})
+        state["panes"].append({"pane_id": "w-test:p2", "tab_id": "w-test:t2", "cwd": str(self.member)})
+        personal = {"agent": "codex", "name": "personal", "pane_id": "w-test:p2",
+                    "cwd": str(self.member), "agent_status": "idle", "interactive_ready": True}
+        state["agents"].append(personal)
+        self.state_path.write_text(json.dumps(state))
+        previous_calls = len(self.calls())
         for status in ["working", "blocked", "unknown"]:
             with self.subTest(status=status):
                 state = json.loads(self.state_path.read_text())
@@ -344,7 +405,10 @@ class HerdrTabTests(unittest.TestCase):
                 self.state_path.write_text(json.dumps(state))
                 result = self.open_tab("--prompt", "do not inject this")
                 self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(any(call[:2] == ["agent", "prompt"] for call in self.calls()))
+        self.assertFalse(any(call[:2] in [["tab", "create"], ["pane", "run"],
+                                         ["agent", "start"], ["agent", "prompt"]]
+                             for call in self.calls()[previous_calls:]))
+        self.assertEqual(json.loads(self.state_path.read_text())["agents"][1], personal)
         self.assert_retained()
 
     def test_prompt_timeout_keeps_conversation_and_does_not_retry(self):

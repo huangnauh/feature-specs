@@ -8,7 +8,13 @@
 - Each member's navigation must route the feature to its own responsibility and authoritative
   delivery record or overall-plan slice. Recover current work, blockers and verification there;
   local completion and whole-feature acceptance remain separate claims.
-- Treat a member tab as a project tab, with one tab advancing each project by default. Follow
+- Before opening or dispatching member agents, follow the
+  [collaboration decision](specs/cross-repo.md#decide-whether-collaboration-is-needed).
+  Entry from a single code repository defaults to the current agent continuing locally unless
+  evidence establishes acceptance-critical changes elsewhere or the user explicitly requests collaboration.
+- Default to one group-managed tab per participating project; reuse this group's agents and keep
+  user-opened sessions separate even when their checkout matches.
+  Follow
   [project-tab autonomy](specs/cross-repo.md#project-tabs-and-autonomous-progress): progress from
   accepted specs within the authorized scope without per-task dispatch, and clarify unclear
   project responsibilities before implementing the affected change.

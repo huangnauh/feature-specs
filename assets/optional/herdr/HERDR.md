@@ -5,12 +5,16 @@ development inside a usable Herdr session. Behavior is tested against Herdr 0.9.
 
 ## Select by environment
 
-Apply this routing when the task needs work in member repositories. First honor any user opt-out,
-no-delegation or no-new-tabs instruction. For a qualifying task, check `HERDR_ENV=1` and the
-installed `herdr` executable, read `herdr --skill`, then use `herdr status` to verify a running,
+First apply the [collaboration decision](specs/cross-repo.md#decide-whether-collaboration-is-needed).
+Select this routing only when evidence establishes acceptance-critical functional, contract or
+delivery changes in another repository, or the user explicitly requests collaboration. Honor
+any user opt-out, no-delegation or no-new-tabs instruction. For a qualifying task, check
+`HERDR_ENV=1` and the installed `herdr` executable, read `herdr --skill`, then use `herdr status` to verify a running,
 compatible server. Use member tabs without requiring another mention of Herdr. This adopted rule
 is prior authorization for task-scoped member agents, not for unrelated tasks or native subagents.
-Explanations, navigation-only reads and simple local edits follow their ordinary workflow.
+Single-repository design and implementation, explanations and navigation-only reads follow their
+ordinary workflow regardless of complexity; group membership or Herdr availability alone does not
+justify opening or dispatching another member agent.
 
 Outside Herdr, or if the CLI/server is unavailable or incompatible, continue the ordinary
 cross-repository workflow and briefly report the fallback. Do not start, restart or upgrade a
@@ -33,11 +37,16 @@ python3 scripts/open_repo_tab.py --workspace <workspace-id> --repo <member-name>
 python3 scripts/open_repo_tab.py --workspace <workspace-id> --repo <member-name> --agent claude
 ```
 
-Use each member tab as its project tab, with one tab advancing each project by default. Inspect
-live project tabs before opening one, and continue in the existing tab across tasks and features.
-The helper matches its managed tabs by repository and agent label; choose the existing tab's
-agent kind when reopening it. A different agent kind does not itself justify a second advancing
-tab. Ambiguous layouts or occupied shells remain available for manual inspection.
+Inspect this group's managed member tabs in the selected workspace before opening one. The
+helper identifies them by `fs:<member-name>:codex` or `fs:<member-name>:claude`; reuse the existing
+managed tab's agent kind and conversation across tasks and features. If none exists, use the
+helper to create a managed tab. User-opened sessions and other groups' tabs remain separate even
+when their checkout and agent kind match; do not adopt, relabel or prompt them for group work.
+
+By default, one managed tab advances each project within this group. User-opened tabs do not
+count toward that default, and a different agent kind does not itself justify a second managed
+tab. Ambiguous layouts, occupied shells or working/blocked group agents require inspection;
+do not fall back to a user's separate session.
 
 Project tabs follow [project-tab autonomy](specs/cross-repo.md#project-tabs-and-autonomous-progress).
 Accepted requirements and delivery records supply the project's authorized work. An optional

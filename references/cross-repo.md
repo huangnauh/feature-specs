@@ -19,6 +19,12 @@ automatically require workspace specs; the leading repository can own the featur
 materials. New group membership does not imply permission
 to deploy, change external systems, commit, push, or move existing checkouts.
 
+For entry from a single code repository, apply the
+[collaboration decision](../assets/optional/cross-repo/specs/cross-repo.md#decide-whether-collaboration-is-needed)
+before opening or dispatching member agents. Default to the current agent continuing locally;
+group membership, read-only dependencies and small supporting edits do not automatically require
+other agents. This decision precedes Herdr environment selection.
+
 ## Initialize the coordination files
 
 From this skill directory, preview the requested group:
@@ -84,6 +90,9 @@ For example, adapt this instruction to the actual local navigation path:
 For cross-repository work, start at docs/cross-repo.md, locate the authoritative feature owner,
 and read the relevant current contract and delivery slice. Read other repositories' applicable
 guidance before working there; load historical experiments and raw outputs through evidence links.
+Before opening or dispatching other member agents, follow the group's collaboration decision;
+entry from one code repository defaults to the current agent continuing locally unless evidence
+establishes acceptance-critical changes elsewhere or the user explicitly requests collaboration.
 Within the authorized scope, follow the group's project-tab autonomy rules to advance this
 project's accepted specs; clarify unclear project responsibilities before implementation.
 When this group has HERDR.md, follow its environment-selection rule for cross-repository development.
@@ -143,8 +152,8 @@ workspace feature. Member-internal designs, experiments, local delivery, and raw
 artifacts stay with their code and are referenced, not copied into a second state board.
 
 Its [project-tab autonomy rules](../assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress)
-default to one advancing tab per project and let accepted specs drive authorized work without
-per-task dispatch. During adoption, make project responsibilities clear in the existing feature
+default to one advancing tab per participating project and let accepted specs drive authorized
+work without per-task dispatch. During adoption, make project responsibilities clear in the existing feature
 documents. Resolve ambiguous responsibility through discussion before the affected implementation;
 do not add a separate task-claim board or infer the implementing project from the specs location.
 

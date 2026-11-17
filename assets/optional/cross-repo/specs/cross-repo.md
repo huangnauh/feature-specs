@@ -43,11 +43,41 @@ Use the core feature templates. In cross-repository features, additionally ident
 - plan: member changes/PRs, dependency and release order, rollback boundaries, combined gates,
   and links to local delivery records.
 
+## Decide whether collaboration is needed
+
+When entering design from a single code repository, default to the current agent completing
+design and subsequent implementation there. Use the current requirements, directly relevant call
+chains and contracts to assess whether another repository must implement a core part of the
+accepted outcome. Without such evidence,
+continue locally without opening or dispatching other member agents. Do not inspect every group
+member merely to prove that the work can stay local.
+
+Reading another repository, using its existing capabilities, linking cross-repository documents
+or making small supporting edits does not automatically require collaboration. Judge a change by
+its necessity for the target behavior and acceptance, not its size or file type: SQL or
+configuration can carry a required functional or delivery change.
+
+Organize member-agent collaboration only when evidence establishes that acceptance requires
+functional implementation, contract changes or indispensable delivery changes in another
+repository, or the user explicitly requests collaboration. Record participating repositories,
+responsibilities, dependencies and combined gates in the existing authoritative design or plan,
+and follow the applicable authorization and responsibility-clarification rules. Already accepted
+cross-repository responsibilities remain evidence; entering from one repository does not cancel
+them or relocate the authoritative specs.
+
+Apply this decision before Herdr environment selection or other agent orchestration.
+
 ## Project tabs and autonomous progress
 
-Treat a member tab as that project's development tab. By default, one tab advances each project;
-continue in that tab across tasks and features. Within the user's authorized scope, accepted
-specs establish the project's work without requiring a coordinator to dispatch each task.
+Use tabs and agents created for this group as its project development tabs. Reuse the group's
+existing member agent across tasks and features; when none exists, create a group-managed tab.
+Keep sessions opened independently by the user or another group separate, even if their checkout
+and agent kind match. Do not adopt those sessions or dispatch group tasks to them. An occupied or
+blocked group agent requires inspection rather than falling back to a user's separate session.
+
+By default, one group-managed tab advances each participating project within this group; the
+user's separate tabs do not count toward that default. Within the user's authorized scope,
+accepted specs establish the project's work without requiring a coordinator to dispatch each task.
 
 When handing off work, provide the intended outcome, relevant specs, authorization boundaries,
 and completion gates. The project tab advances successive executable tasks within that scope
