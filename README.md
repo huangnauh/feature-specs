@@ -142,6 +142,7 @@ and `scripts/open_repo_tab.py`. From the generated group:
 ```bash
 python3 scripts/open_repo_tab.py --workspace <Herdr-workspace-ID> --repo api --agent codex --dry-run
 python3 scripts/open_repo_tab.py --workspace <Herdr-workspace-ID> --repo api --agent codex
+python3 scripts/open_repo_tab.py --workspace <Herdr-workspace-ID> --repo api --agent claude --model opus
 ```
 
 The optional tool opens only the selected member, reuses this group's managed tab/conversation,
@@ -155,6 +156,19 @@ Shared defaults stay in group `herdr.json`. Host settings are loaded afterward f
 for Codex and Claude. Each supplied field replaces the group value; `[]` clears it and omitted
 fields inherit. A new machine without this file uses group defaults. Use `--dry-run` to inspect
 effective preparation, native arguments and loaded configuration paths.
+
+To choose a model for one launch, ask the agent to open a Claude tab with that model or pass
+`--model <model>`. This overrides configured model arguments without changing configuration.
+Omitting it adds no model argument; when native arguments also omit a model, Claude uses its
+current default.
+An explicit model request is rejected if a live agent is already present; its conversation is
+retained and no task is submitted. Reopen without `--model` to continue that session.
+
+For Claude only, `--effort <level>` can also be set in conversation or on the command line.
+Explicit effort overrides native effort arguments; if neither supplies it, new Claude agents
+request `max`. Claude resolves unsupported effort to a supported lower level, including `xhigh`
+when available; see [Herdr adoption](references/herdr.md) for scope and precedence. Existing
+conversations retain their effort, and explicit launch overrides are rejected on reuse.
 
 With this integration installed, agents automatically select member tabs for tasks requiring
 collaboration under those rules when `HERDR_ENV=1` and the CLI/server are usable and compatible.

@@ -43,11 +43,27 @@ def agent_settings(workspace, kind):
     return settings, paths
 
 
+def override_native_option(arguments, option, value, short_option=None):
+    configured_args = iter(arguments)
+    result = []
+    for argument in configured_args:
+        if argument == option or (short_option is not None and argument == short_option):
+            next(configured_args, None)
+        elif argument.startswith(option + "=") or (short_option is not None and argument.startswith(short_option)):
+            continue
+        else:
+            result.append(argument)
+    return [*result, option, value]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", required=True, help="Explicit Herdr workspace ID.")
     parser.add_argument("--repo", required=True, help="Repository name from repositories.json.")
     parser.add_argument("--agent", choices=["codex", "claude"], default="codex")
+    parser.add_argument("--model", help="Model for a new agent only; overrides configured model arguments.")
+    parser.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"],
+                        help="Claude effort for a new agent; defaults to max unless native args set it.")
     parser.add_argument("--prompt", help="Optional task for a ready agent; waits for a settled state.")
     parser.add_argument("--timeout-ms", type=int, default=60000)
     parser.add_argument("--dry-run", action="store_true", help="Describe the launch without calling Herdr.")
@@ -57,6 +73,10 @@ def main():
     try:
         if not 3000 < args.timeout_ms <= 300000:
             raise ValueError("--timeout-ms must be greater than 3000 and at most 300000")
+        if args.model is not None and not args.model.strip():
+            raise ValueError("--model must be non-empty")
+        if args.effort is not None and args.agent != "claude":
+            raise ValueError("--effort requires --agent claude")
         workspace = Path(__file__).resolve().parents[1]
         repositories = json.loads((workspace / "repositories.json").read_text(encoding="utf-8"))
         if not isinstance(repositories, dict) or args.repo not in repositories:
@@ -71,9 +91,16 @@ def main():
         outcome["config_files"] = [str(path) for path in config_paths]
         preparation = string_list(settings, "before_start")
         native_args = string_list(settings, "args")
+        if args.model is not None:
+            native_args = override_native_option(native_args, "--model", args.model,
+                                                 "-m" if args.agent == "codex" else None)
         if args.agent == "codex":
             native_args = ["--cd", str(checkout), "--add-dir", str(workspace), *native_args]
         else:
+            if args.effort is not None:
+                native_args = override_native_option(native_args, "--effort", args.effort)
+            elif not any(argument == "--effort" or argument.startswith("--effort=") for argument in native_args):
+                native_args.extend(["--effort", "max"])
             native_args = ["--add-dir", str(workspace), *native_args]
         label = f"fs:{args.repo}:{args.agent}"
         outcome.update(repository=args.repo, cwd=str(checkout), agent=args.agent)
@@ -137,6 +164,10 @@ def main():
 
         outcome["agent_name"] = agent.get("name") or outcome.get("agent_name")
         outcome["agent_status"] = agent["agent_status"]
+        if (args.model is not None or args.effort is not None) and outcome["reused_agent"]:
+            option = "--model" if args.model is not None else "--effort"
+            raise ValueError(f"{option} only applies when starting a new agent; "
+                             "existing conversation retained; no prompt submitted")
         if args.prompt is not None:
             if agent["agent_status"] not in ["idle", "done"] or agent.get("interactive_ready") is False:
                 raise RuntimeError("agent is not ready for a new task; no prompt submitted; tab retained")

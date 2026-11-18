@@ -35,7 +35,33 @@ repository:
 python3 scripts/open_repo_tab.py --workspace <workspace-id> --repo <member-name> --agent codex --dry-run
 python3 scripts/open_repo_tab.py --workspace <workspace-id> --repo <member-name> --agent codex
 python3 scripts/open_repo_tab.py --workspace <workspace-id> --repo <member-name> --agent claude
+python3 scripts/open_repo_tab.py --workspace <workspace-id> --repo <member-name> --agent claude --model opus
+python3 scripts/open_repo_tab.py --workspace <workspace-id> --repo <member-name> --agent claude --model opus --effort xhigh
 ```
+
+When the user specifies a model in conversation (for example, "open the Claude tab with Opus"),
+pass that choice through `--model` for this launch. It overrides configured native model arguments
+without writing configuration. Omit it when no model was requested: the helper adds no model
+argument, leaving configured native arguments or Claude's current default model in effect.
+`--dry-run` shows the effective arguments for a new launch; it does not inspect an existing
+session. If a matching
+live agent exists, the helper rejects an explicit `--model` request with its retained IDs before
+submitting a task. Reopen without `--model` to continue the existing conversation; switching a
+live model is outside this helper's scope.
+
+For a new Claude agent, optional `--effort low|medium|high|xhigh|max` overrides configured
+`--effort` arguments for this launch. Otherwise, configured native effort arguments apply;
+when absent, the helper requests `--effort max`. Model omission still uses Claude's current
+configured/default model. Pass an effort requested in conversation through this option. It
+does not apply to Codex. An explicit `--effort` request on a live agent is rejected before any
+prompt, just like `--model`; reopening without either override preserves that conversation.
+
+Claude owns model capability resolution: its [documented behavior](https://code.claude.com/docs/en/model-config#adjust-effort-level)
+reduces an unsupported effort to the highest supported level at or below the request. Thus a
+model without `max` uses `xhigh` when it supports that level; if it supports neither, the CLI
+may choose a lower level. Environment overrides and organization limits also follow Claude's
+precedence. The helper does not maintain a model table, probe a paid request or retry a launch.
+Dry-run shows requested arguments, not the effective provider-side effort.
 
 Inspect this group's managed member tabs in the selected workspace before opening one. The
 helper identifies them by `fs:<member-name>:codex` or `fs:<member-name>:claude`; reuse the existing
@@ -77,9 +103,10 @@ before Herdr control. Dry-run output lists the loaded `config_files` and effecti
 Keep only shared defaults in group configuration. Machine-specific proxy setup, shell functions
 and CLI workarounds belong in the host profile after local validation. Either agent may require
 different preparation on another machine; no fixed Codex/Claude proxy rule is imposed here.
-Preparation runs in the target interactive shell and completes before agent startup. No model is
-selected by the helper. Changes apply to new agents; an existing conversation is reused without
-restarting it or rerunning preparation.
+Preparation runs in the target interactive shell and completes before agent startup. The helper
+selects no model automatically; an explicit `--model` applies only to this launch. Configuration
+changes apply to new agents; an existing conversation is reused without restarting it or
+rerunning preparation.
 
 ## Preserve continuation
 

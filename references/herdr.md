@@ -41,7 +41,17 @@ Environment selection happens in the agent workflow; the helper still requires e
 
 From the group, run `python3 scripts/open_repo_tab.py --workspace <ID> --repo <NAME> --agent codex`.
 Use `--agent claude` for Claude, `--dry-run` for a no-API preview, and optional `--prompt` for a
-ready agent. Default to one managed tab per project within this group; inspect and reuse this
+ready agent. When a user requests a model in conversation, pass `--model <model>` for the new
+launch rather than editing configuration. It overrides configured model arguments for this
+invocation only. A matching live agent causes an explicit model request to fail with retained
+identities before any task is submitted; the helper does not switch or restart live sessions.
+Claude also accepts a per-launch `--effort low|medium|high|xhigh|max`. Explicit effort overrides
+native effort arguments, otherwise they apply; without either the helper requests `max`.
+Claude resolves unsupported levels to the highest supported level at or below the request,
+including `xhigh` where available. See the installed guide for capability and environment
+precedence limits. Codex's effort behavior is unchanged, and an explicit effort on a live
+Claude agent is rejected before prompting.
+Default to one managed tab per project within this group; inspect and reuse this
 group's managed member tab and agent kind, or create one when absent. Keep user-opened sessions
 and other groups' agents separate even when the checkout matches. Orient the managed agent to
 member navigation, the feature and authorized scope so it can advance that scope from the current

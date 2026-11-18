@@ -131,6 +131,7 @@ python3 scripts/start_codex.py
 ```bash
 python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --agent codex --dry-run
 python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --agent codex
+python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --agent claude --model opus
 ```
 
 工具只打开选定成员，优先复用当前 group 创建的受管理 tab 和会话；没有时创建，不复用用户单独打开的 agent，
@@ -142,6 +143,16 @@ python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --age
 读取（默认 `~/.config/feature-specs/herdr.json`），分别配置 Codex 和 Claude。主机配置按字段覆盖，
 数组整体替换，`[]` 清除继承值，省略字段则沿用组默认值。新机器没有该文件时使用组默认值。
 可通过 `--dry-run` 查看生效的前置命令、原生参数和已加载配置路径。
+
+需要临时指定模型时，可以在对话中说“用 Opus 打开 Claude tab”，或传入 `--model <模型>`。
+该参数只覆盖本次启动的模型参数，不修改配置。不指定时不额外传模型参数；若原生参数也未指定模型，
+则使用 Claude 当前默认模型。若受管理 tab 中已有运行的 agent，工具会返回错误及保留的会话标识，
+不会派发任务；不带 `--model` 可继续原会话。
+
+仅 Claude tab 支持本次启动的 `--effort low|medium|high|xhigh|max`，也可以在对话中指定。
+优先使用显式参数，其次沿用配置中的原生 effort 参数；均未指定时请求 `max`。
+模型不支持 `max` 但支持 `xhigh` 时由 Claude CLI 降为 `xhigh`；更低档位及环境覆盖规则见
+[Herdr 指南](references/herdr.md)。复用已有会话时不改变 effort；显式传入启动覆盖项会报错并保留会话。
 
 安装后，Agent 先判断任务是否满足协作触发条件，再检测 `HERDR_ENV=1` 及 CLI/server 是否可用兼容，按任务需要打开或复用成员 tab；
 用户明确禁用时优先遵从，其他环境沿用普通跨仓流程。在 Herdr 中让 skill 初始化仓库组时默认包含 `--herdr`；

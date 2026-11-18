@@ -190,7 +190,143 @@ class HerdrTabTests(unittest.TestCase):
         calls = self.calls()
         self.assertFalse(any(call[:2] == ["pane", "run"] for call in calls))
         start = next(call for call in calls if call[:2] == ["agent", "start"])
-        self.assertEqual(start[start.index("--") + 1:], ["--add-dir", str(self.workspace)])
+        self.assertEqual(start[start.index("--") + 1:], ["--add-dir", str(self.workspace), "--effort", "max"])
+        self.assert_retained()
+
+    def test_claude_launch_uses_requested_model_without_changing_configuration(self):
+        paths = [self.workspace / "herdr.json", self.host_config_path]
+        original = [path.read_bytes() for path in paths]
+        result = self.open_tab("--agent", "claude", "--model", "opus", "--prompt", "first task")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = self.calls()
+        start = next(call for call in calls if call[:2] == ["agent", "start"])
+        self.assertEqual(start[start.index("--") + 1:],
+                         ["--add-dir", str(self.workspace), "--model", "opus", "--effort", "max"])
+        self.assertTrue(json.loads(result.stdout)["prompt_submitted"])
+        self.assertEqual([path.read_bytes() for path in paths], original)
+        self.assert_retained()
+
+    def test_requested_model_overrides_configured_model_in_dry_run(self):
+        for kind, configured in [("claude", ["--model", "sonnet"]),
+                                 ("claude", ["--model=sonnet"]),
+                                 ("codex", ["-m", "configured-model"]),
+                                 ("codex", ["-mconfigured-model"])]:
+            with self.subTest(agent=kind, configured=configured):
+                other_args = ["--add-dir", str(self.root)]
+                profile = {"agents": {kind: {"args": [*other_args, *configured]}}}
+                self.host_config_path.write_text(json.dumps(profile))
+                result = self.open_tab("--agent", kind, "--model", "requested-model", "--dry-run")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                prefix = ["--add-dir", str(self.workspace)]
+                if kind == "codex":
+                    prefix = ["--cd", str(self.member), *prefix]
+                expected = prefix + other_args + ["--model", "requested-model"]
+                if kind == "claude":
+                    expected.extend(["--effort", "max"])
+                self.assertEqual(json.loads(result.stdout)["native_args"], expected)
+        self.assertEqual(self.calls(), [])
+
+    def test_omitted_model_preserves_configuration_and_has_no_previous_override(self):
+        profile = {"agents": {"claude": {"args": ["--model", "sonnet"]}}}
+        self.host_config_path.write_text(json.dumps(profile))
+        first = self.open_tab("--agent", "claude", "--model", "opus", "--dry-run")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        second = self.open_tab("--agent", "claude", "--dry-run")
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(json.loads(second.stdout)["native_args"],
+                         ["--add-dir", str(self.workspace), "--model", "sonnet", "--effort", "max"])
+        self.assertEqual(self.calls(), [])
+
+    def test_empty_model_is_rejected_before_herdr_control(self):
+        for model in ["", "   "]:
+            with self.subTest(model=model):
+                result = self.open_tab("--agent", "claude", "--model", model)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("--model must be non-empty", result.stderr)
+        self.assertEqual(self.calls(), [])
+
+    def test_claude_effort_defaults_to_max_without_selecting_a_model(self):
+        result = self.open_tab("--agent", "claude", "--dry-run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["native_args"],
+                         ["--add-dir", str(self.workspace), "--effort", "max"])
+        self.assertEqual(self.calls(), [])
+
+    def test_explicit_claude_effort_overrides_configuration_without_persisting(self):
+        for configured in [["--effort", "low"], ["--effort=low"]]:
+            with self.subTest(configured=configured):
+                profile = {"agents": {"claude": {"args": ["--verbose", *configured]}}}
+                self.host_config_path.write_text(json.dumps(profile))
+                paths = [self.workspace / "herdr.json", self.host_config_path]
+                original = [path.read_bytes() for path in paths]
+                for effort in ["low", "medium", "high", "xhigh", "max"]:
+                    with self.subTest(effort=effort):
+                        result = self.open_tab("--agent", "claude", "--effort", effort, "--dry-run")
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertEqual(json.loads(result.stdout)["native_args"],
+                                         ["--add-dir", str(self.workspace), "--verbose", "--effort", effort])
+                self.assertEqual([path.read_bytes() for path in paths], original)
+                inherited = self.open_tab("--agent", "claude", "--dry-run")
+                self.assertEqual(inherited.returncode, 0, inherited.stderr)
+                self.assertEqual(json.loads(inherited.stdout)["native_args"],
+                                 ["--add-dir", str(self.workspace), "--verbose", *configured])
+        self.assertEqual(self.calls(), [])
+
+    def test_explicit_model_and_effort_reach_new_claude_agent(self):
+        result = self.open_tab("--agent", "claude", "--model", "sonnet", "--effort", "xhigh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        start = next(call for call in self.calls() if call[:2] == ["agent", "start"])
+        self.assertEqual(start[start.index("--") + 1:],
+                         ["--add-dir", str(self.workspace), "--model", "sonnet", "--effort", "xhigh"])
+        self.assert_retained()
+
+    def test_claude_effort_cannot_be_requested_for_codex(self):
+        result = self.open_tab("--agent", "codex", "--effort", "max", "--dry-run")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--effort requires --agent claude", result.stderr)
+        self.assertEqual(self.calls(), [])
+
+    def test_invalid_effort_is_rejected_without_herdr_control(self):
+        result = self.open_tab("--agent", "claude", "--effort", "invalid", "--dry-run")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.calls(), [])
+
+    def test_explicit_effort_on_live_claude_agent_does_not_submit_a_task(self):
+        first = self.open_tab("--agent", "claude")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        previous_calls = len(self.calls())
+        before = json.loads(first.stdout)
+        result = self.open_tab("--agent", "claude", "--effort", "high", "--prompt", "do not submit")
+        self.assertNotEqual(result.returncode, 0)
+        after = json.loads(result.stderr)
+        self.assertIn("--effort only applies when starting a new agent", after["error"])
+        self.assertEqual(after["agent_name"], before["agent_name"])
+        self.assertEqual(after["pane_id"], before["pane_id"])
+        self.assertFalse(any(call[:2] in [["tab", "create"], ["pane", "run"],
+                                         ["agent", "start"], ["agent", "prompt"]]
+                             for call in self.calls()[previous_calls:]))
+        reopened = self.open_tab("--agent", "claude", "--prompt", "continue the session")
+        self.assertEqual(reopened.returncode, 0, reopened.stderr)
+        self.assertEqual(json.loads(reopened.stdout)["agent_name"], before["agent_name"])
+        self.assertTrue(json.loads(reopened.stdout)["prompt_submitted"])
+        self.assert_retained()
+
+    def test_requested_model_on_live_agent_keeps_conversation_without_submitting_task(self):
+        first = self.open_tab("--agent", "claude")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        before = json.loads(first.stdout)
+        state_before = self.state_path.read_bytes()
+        previous_calls = len(self.calls())
+        result = self.open_tab("--agent", "claude", "--model", "opus", "--prompt", "do not submit")
+        self.assertNotEqual(result.returncode, 0)
+        after = json.loads(result.stderr)
+        self.assertIn("--model only applies when starting a new agent", after["error"])
+        self.assertEqual(after["pane_id"], before["pane_id"])
+        self.assertEqual(after["agent_name"], before["agent_name"])
+        self.assertEqual(self.state_path.read_bytes(), state_before)
+        self.assertFalse(any(call[:2] in [["tab", "create"], ["pane", "run"],
+                                         ["agent", "start"], ["agent", "prompt"]]
+                             for call in self.calls()[previous_calls:]))
         self.assert_retained()
 
     def test_missing_host_profile_uses_group_arguments_without_preparation(self):
@@ -249,7 +385,8 @@ class HerdrTabTests(unittest.TestCase):
         self.assertIn("machine_claude_setup", setups[0][3])
         start = next(call for call in calls if call[:2] == ["agent", "start"]
                      and call[call.index("--kind") + 1] == "claude")
-        self.assertEqual(start[start.index("--") + 1:], ["--add-dir", str(self.workspace), "--verbose"])
+        self.assertEqual(start[start.index("--") + 1:],
+                         ["--add-dir", str(self.workspace), "--verbose", "--effort", "max"])
         self.assert_retained()
 
     def test_partial_host_agent_map_preserves_other_agent_group_settings(self):
@@ -261,7 +398,8 @@ class HerdrTabTests(unittest.TestCase):
         setup = next(call for call in self.calls() if call[:2] == ["pane", "run"])
         self.assertIn("shared_claude_setup", setup[3])
         start = next(call for call in self.calls() if call[:2] == ["agent", "start"])
-        self.assertEqual(start[start.index("--") + 1:], ["--add-dir", str(self.workspace), "--verbose"])
+        self.assertEqual(start[start.index("--") + 1:],
+                         ["--add-dir", str(self.workspace), "--verbose", "--effort", "max"])
 
     def test_invalid_host_settings_fail_before_herdr_calls(self):
         for profile in ["{invalid", json.dumps({"agents": []}),
