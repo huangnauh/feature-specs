@@ -113,14 +113,25 @@ agents and keep user-opened sessions separate even when they share the checkout.
 specs to drive authorized work; clarify unclear project responsibilities before implementing the
 affected change. The installed cross-repository rules define the autonomy and writeback boundaries.
 
-For Herdr member-tab adoption, also read [references/herdr.md](references/herdr.md). During
-authorized group setup, include this optional mode when running inside usable Herdr unless the
-user opts out. After the collaboration decision establishes a qualifying task, installed group
-guidance should select it automatically in Herdr, without requiring the user to mention Herdr
-on every task. Keep development tabs and agent conversations open for later user interaction
-after work settles.
-Keep machine-specific shell preparation in the host-local profile described there, outside
-shared group configuration and instructions.
+Member collaboration can use optional Herdr tabs or Paseo native agents. Apply an explicit
+task-level or adopted group backend choice before automatic environment routing; a current task
+choice overrides a group default. With no explicit choice, a present `PASEO_AGENT_ID` triggers
+read-only session-context verification under [references/paseo.md](references/paseo.md). Verified,
+usable Paseo context selects Paseo automatically for qualifying collaboration, before Herdr
+environment routing and without another user request. An unverifiable Paseo context falls back
+to ordinary work rather than silently dispatching through Herdr. Installing an option or
+detecting an environment does not itself initiate collaboration.
+For Paseo setup or selection, follow that reference; include `--paseo` during authorized setup
+when explicitly or automatically selected. Keep native agents and their workspaces available
+for continuation.
+
+For Herdr member-tab adoption, read [references/herdr.md](references/herdr.md). Without an
+explicit alternative choice or a Paseo context awaiting verification or already selected,
+include this optional mode during authorized group setup inside usable Herdr unless the user
+opts out. After the collaboration decision establishes a
+qualifying task, installed group guidance selects it automatically there without another Herdr
+request. Keep development tabs and agent conversations open after work settles. Machine-specific
+shell preparation stays in the host-local profile described there, outside shared group files.
 
 Once a group has local guidance, use it directly for routine work. Merely touching several
 repositories does not require reinitialization or loading this reference.

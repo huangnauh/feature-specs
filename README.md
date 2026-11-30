@@ -185,10 +185,42 @@ when available; see [Herdr adoption](references/herdr.md) for scope and preceden
 conversations retain their effort, and explicit launch overrides are rejected on reuse.
 
 With this integration installed, agents automatically select member tabs for tasks requiring
-collaboration under those rules when `HERDR_ENV=1` and the CLI/server are usable and compatible.
+collaboration under those rules when `HERDR_ENV=1` and the CLI/server are usable and compatible,
+unless an alternative backend was explicitly chosen or Paseo context requires verification under
+the rule below. Verified, usable Paseo context takes precedence over automatic Herdr routing;
+unverifiable context falls back to ordinary work.
 User opt-out takes precedence; other environments follow the ordinary workflow. Only members needed for the task
-are opened. During agent-assisted group setup in Herdr, the skill includes `--herdr` by default;
-direct initializer calls still use the explicit flag.
+are opened. During agent-assisted group setup in Herdr without an explicit alternative backend or
+candidate Paseo context, the skill includes `--herdr` by default; direct initializer calls still
+use the explicit flag.
+
+### Optional Paseo member agents
+
+Add `--paseo` to cross-repository initialization to install native-agent guidance in `PASEO.md`:
+
+```bash
+python3 scripts/init_feature_specs.py /path/to/group-workspace --cross-repo --paseo \
+  --repo api=../service-api --repo worker=../worker
+```
+
+Use `--herdr --paseo` to make both options available. An explicit task choice overrides an adopted
+group default; both take precedence over environment routing. Without an explicit choice, a
+present `PASEO_AGENT_ID` triggers read-only verification on the selected local daemon. Once its
+full ID, launch cwd, non-archived state and native operations are verified, the agent automatically
+selects Paseo for tasks requiring collaboration, before Herdr, without another Paseo request.
+Unverifiable context falls back to ordinary work. Environment recognition itself does not
+trigger collaboration or override user limits.
+
+During authorized agent-assisted group setup, verified Paseo routing includes `--paseo` by
+default. Direct initializer calls still require explicit flags and do not probe the environment.
+
+The guide uses native `paseo run/send/inspect/wait` operations, group/member labels and explicit
+member-checkout placement. It reuses managed conversations and retains agents/workspaces after
+work or timeout. Paseo owns provider configuration; Herdr's shell setup and native arguments
+are not reused. No additional control helper is installed. See [Paseo adoption](references/paseo.md).
+The CLI contract was checked against 0.17.4 on Linux. A live local Claude session verified context
+recognition and routing decisions; member dispatch, write permissions and other providers remain
+outside that evidence. See the [delivery record](specs/20261130-paseo-selection/plan.md).
 
 ## Repository layout
 
@@ -206,12 +238,14 @@ feature-specs/
 │   ├── optional/
 │   │   ├── exploration.md       # Optional bounded-spike template
 │   │   ├── cross-repo/          # Optional coordination files and standalone launcher
-│   │   └── herdr/               # Optional member-tab guide, configuration and helper
+│   │   ├── herdr/               # Optional member-tab guide, configuration and helper
+│   │   └── paseo/               # Optional native member-agent guide
 │   └── demo/zh-CN/               # Example Chinese initialization (non-authoritative)
 ├── references/
 │   ├── evidence-model.md         # Epistemic labels, unknown classification, evidence class
 │   ├── cross-repo.md             # On-demand group setup and repair guidance
-│   └── herdr.md                  # Optional Herdr setup and session-retention rules
+│   ├── herdr.md                  # Optional Herdr setup and session-retention rules
+│   └── paseo.md                  # Optional Paseo selection and native-agent operations
 ├── scripts/init_feature_specs.py # Safe project/workspace initializer
 └── tests/
     ├── test_initialization.py    # Initializer and generated-launcher behavior
@@ -262,7 +296,8 @@ corresponding design `Validated` and create a plan (or the project’s equivalen
 
 ## Validation
 
-Run the initializer, generated-launcher and optional Herdr behavior tests with Python 3.9+:
+Run initializer tests (including Paseo installation), generated-launcher and optional Herdr
+behavior tests with Python 3.9+:
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -271,6 +306,7 @@ python3 -m unittest discover -s tests -v
 These tests use temporary local checkouts and substitute Codex/Herdr executables. They verify
 file behavior, native arguments, preparation order, conversation reuse and retention on failures;
 they do not prove agent decisions, effective sandbox permissions or real integration results.
+Paseo tests cover optional installation and coexistence rather than native-agent runtime behavior.
 
 ## Documentation
 
@@ -283,6 +319,7 @@ they do not prove agent decisions, effective sandbox permissions or real integra
 | [references/evidence-model.md](references/evidence-model.md) | Evidence and decision model |
 | [references/cross-repo.md](references/cross-repo.md) | Optional repository-group adoption |
 | [references/herdr.md](references/herdr.md) | Optional Herdr member tabs |
+| [references/paseo.md](references/paseo.md) | Optional Paseo native member agents |
 
 ## License
 

@@ -23,7 +23,7 @@ For entry from a single code repository, apply the
 [collaboration decision](../assets/optional/cross-repo/specs/cross-repo.md#decide-whether-collaboration-is-needed)
 before opening or dispatching member agents. Default to the current agent continuing locally;
 group membership, read-only dependencies and small supporting edits do not automatically require
-other agents. This decision precedes Herdr environment selection.
+other agents. This decision precedes Paseo/Herdr dispatch through environment selection.
 
 ## Initialize the coordination files
 
@@ -52,11 +52,16 @@ The optional mode installs the core `specs/README.md` and three feature template
 - `specs/cross-repo.md`: group-level ownership and combined-verification rules;
 - `scripts/start_codex.py`: standalone launcher driven by the member map.
 
-During authorized group setup inside usable Herdr, add `--herdr` unless the user opts out; it is
-also available on explicit request. This installs the separate optional assets. Follow
+When Paseo is explicitly chosen or automatically selected from verified session context during
+authorized group setup, add `--paseo` and follow [Paseo adoption](paseo.md) for native member
+agents. With no explicit task/group choice, a present `PASEO_AGENT_ID` calls for read-only
+verification there; verified, usable Paseo context selects it before Herdr without another
+request. The flag installs `PASEO.md`. Both optional modes may be installed with `--herdr --paseo`.
+With neither an explicit alternative choice nor candidate Paseo context, during authorized group
+setup inside usable Herdr, add `--herdr` unless the user opts out; it is also available on explicit request. Follow
 [Herdr adoption](herdr.md) for environment selection, agent-specific preparation, live session
 reuse and the tab-retention contract. The initializer itself retains explicit flags and does not
-control Herdr or change its output based on the invoking environment.
+control either backend or change its output based on the invoking environment.
 
 The initializer validates members and checks all target conflicts before writing. Matching files
 are unchanged; differing files or file/directory conflicts stop initialization. It does not edit
@@ -115,7 +120,12 @@ entry from one code repository defaults to the current agent continuing locally 
 establishes acceptance-critical changes elsewhere or the user explicitly requests collaboration.
 Within the authorized scope, follow the group's project-tab autonomy rules to advance this
 project's accepted specs; clarify unclear project responsibilities before implementation.
-When this group has HERDR.md, follow its environment-selection rule for cross-repository development.
+Honor an explicit task backend choice before this group's default. With no explicit choice,
+a present PASEO_AGENT_ID calls for read-only verification under installed PASEO.md; verified,
+usable Paseo context selects it automatically before Herdr without another request. Unverifiable
+Paseo context requires reporting the ordinary-workflow fallback. With no candidate Paseo context
+or explicit alternative choice, follow HERDR.md's environment-selection rule when installed.
+Missing optional guidance belongs to authorized setup/repair, not routine reinitialization.
 ```
 
 Each relevant local entry records the feature, this member's responsibility, its authoritative

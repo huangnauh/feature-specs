@@ -65,7 +65,12 @@ and follow the applicable authorization and responsibility-clarification rules. 
 cross-repository responsibilities remain evidence; entering from one repository does not cancel
 them or relocate the authoritative specs.
 
-Apply this decision before Herdr environment selection or other agent orchestration.
+Apply this decision before Herdr/Paseo selection or other agent orchestration. Honor explicit
+task-level or adopted group backend choices before automatic environment routing; the optional
+local `PASEO.md` verifies candidate Paseo context and selects it automatically before Herdr when
+no explicit choice exists. Unverifiable Paseo context requires reporting the ordinary-workflow
+fallback. With no candidate context, optional `HERDR.md` supplies its environment rule.
+Environment recognition itself does not authorize dispatch.
 
 ## Project tabs and autonomous progress
 

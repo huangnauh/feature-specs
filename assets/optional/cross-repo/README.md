@@ -32,10 +32,15 @@ to select and complete its authorized work. Reuse this group's agents and keep u
 sessions separate. Clarify unclear project responsibilities before
 implementing the affected change. See [project-tab autonomy](specs/cross-repo.md#project-tabs-and-autonomous-progress).
 
-If the optional Herdr files are installed, the local `HERDR.md` selects member tabs automatically
-for tasks requiring collaboration under those rules inside usable Herdr. User opt-out takes
-precedence; other environments use the ordinary workflow. Tabs and live conversations remain open
-for continuation.
+For tasks requiring collaboration under those rules, honor an explicit task-level or adopted
+group backend choice first. With no explicit choice, a present `PASEO_AGENT_ID` triggers read-only
+context verification under optional `PASEO.md`. Verified, usable Paseo context automatically
+selects native member agents without another request, before Herdr environment routing.
+With no candidate Paseo context or explicit alternative choice, optional `HERDR.md` selects
+member tabs automatically inside usable Herdr. User opt-out takes precedence. Unverifiable Paseo
+context or an unavailable selected runtime requires reporting the ordinary-workflow fallback.
+Missing optional guidance belongs to authorized setup/repair. Development tabs,
+agents and workspaces remain available for continuation.
 
 ## Start a coordination session
 

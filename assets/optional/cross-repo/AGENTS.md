@@ -34,7 +34,13 @@
 - Record actual participating revisions, dirty change scope, configuration, and test inputs for
   combined evidence. Local completion, integration verification, and deployment acceptance are
   separate claims. A later commit is a retained outcome, not a historical execution snapshot.
-- For cross-repository development with optional Herdr tooling installed, follow the local
-  `HERDR.md` environment-selection rule: use member tabs automatically inside usable Herdr unless
-  the user opts out. Outside it, follow the ordinary workflow. Leave development tabs and agent
-  conversations open after work or waits settle; closing them requires an explicit user request.
+- After the collaboration decision, honor an explicit task-level or adopted group backend choice.
+  With no explicit choice, a present `PASEO_AGENT_ID` calls for read-only context verification
+  under optional `PASEO.md`; verified, usable Paseo context selects it automatically before Herdr,
+  without another request. Follow that guide for native member-agent discovery, placement and
+  reuse. With no candidate Paseo context or explicit alternative choice, optional `HERDR.md`
+  selects member tabs automatically inside usable Herdr. Honor user opt-out. Unverifiable Paseo
+  context or an unavailable selected runtime requires reporting the ordinary-workflow fallback.
+  Missing optional guidance belongs to authorized setup/repair. Leave development tabs, agents
+  and their workspaces available after work or waits settle; closing them requires an explicit
+  user request.

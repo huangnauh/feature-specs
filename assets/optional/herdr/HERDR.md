@@ -6,8 +6,14 @@ development inside a usable Herdr session. Behavior is tested against Herdr 0.9.
 ## Select by environment
 
 First apply the [collaboration decision](specs/cross-repo.md#decide-whether-collaboration-is-needed).
-Select this routing only when evidence establishes acceptance-critical functional, contract or
-delivery changes in another repository, or the user explicitly requests collaboration. Honor
+An explicit task backend choice overrides an adopted group default; both take precedence over
+automatic routing. With no explicit choice, a present `PASEO_AGENT_ID` first follows local
+`PASEO.md` context verification. Verified, usable Paseo context selects Paseo before Herdr;
+unverifiable context requires reporting the ordinary-workflow fallback. Missing optional
+guidance belongs to authorized setup/repair. An explicit Herdr choice still takes precedence
+over Paseo environment routing.
+Select this routing only when evidence establishes acceptance-critical functional,
+contract or delivery changes in another repository, or the user explicitly requests collaboration. Honor
 any user opt-out, no-delegation or no-new-tabs instruction. For a qualifying task, check
 `HERDR_ENV=1` and the installed `herdr` executable, read `herdr --skill`, then use `herdr status` to verify a running,
 compatible server. Use member tabs without requiring another mention of Herdr. This adopted rule

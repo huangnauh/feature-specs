@@ -121,6 +121,59 @@ class InitializationTests(unittest.TestCase):
         self.assertEqual(repeated.returncode, 0, repeated.stderr)
         self.assertEqual(snapshot(self.workspace), before)
 
+    def test_paseo_requires_cross_repo_without_writes(self):
+        result = self.initialize("--paseo")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--paseo requires --cross-repo", result.stderr)
+        self.assertFalse(self.workspace.exists())
+
+    def test_paseo_dry_run_does_not_create_workspace(self):
+        for options in [("--paseo",), ("--herdr", "--paseo")]:
+            with self.subTest(options=options):
+                result = self.initialize(*self.cross_repo_arguments(), *options, "--dry-run")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("PASEO.md", result.stdout)
+                self.assertFalse(self.workspace.exists())
+
+    def test_paseo_installation_without_runtime_is_idempotent_and_preserves_members(self):
+        members_before = (snapshot(self.api), snapshot(self.worker))
+        result = subprocess.run(
+            [sys.executable, str(INITIALIZER), str(self.workspace),
+             *self.cross_repo_arguments(), "--paseo"],
+            capture_output=True, text=True, env=dict(os.environ, PATH=""),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(set(snapshot(self.workspace)), WORKSPACE_FILES | {"PASEO.md"})
+        self.assertEqual(
+            (self.workspace / "PASEO.md").read_bytes(),
+            (SKILL_ROOT / "assets/optional/paseo/PASEO.md").read_bytes(),
+        )
+        before = snapshot(self.workspace)
+        repeated = self.initialize(*self.cross_repo_arguments(), "--paseo")
+        self.assertEqual(repeated.returncode, 0, repeated.stderr)
+        self.assertEqual(snapshot(self.workspace), before)
+        self.assertEqual((snapshot(self.api), snapshot(self.worker)), members_before)
+
+    def test_paseo_and_herdr_can_be_installed_together(self):
+        result = self.initialize(*self.cross_repo_arguments(), "--herdr", "--paseo")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(set(snapshot(self.workspace)), WORKSPACE_FILES | {
+            "PASEO.md", "HERDR.md", "herdr.json", "scripts/open_repo_tab.py",
+        })
+        before = snapshot(self.workspace)
+        repeated = self.initialize(*self.cross_repo_arguments(), "--herdr", "--paseo")
+        self.assertEqual(repeated.returncode, 0, repeated.stderr)
+        self.assertEqual(snapshot(self.workspace), before)
+
+    def test_paseo_guide_conflict_prevents_all_writes(self):
+        self.workspace.mkdir()
+        (self.workspace / "PASEO.md").write_text("Existing group-specific Paseo guidance.\n")
+        before = snapshot(self.workspace)
+        result = self.initialize(*self.cross_repo_arguments(), "--paseo")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("PASEO.md", result.stderr)
+        self.assertEqual(snapshot(self.workspace), before)
+
     def test_cross_repo_conflict_does_not_create_other_files(self):
         self.workspace.mkdir()
         (self.workspace / "AGENTS.md").write_text("Already owned by this project.\n")

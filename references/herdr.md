@@ -27,11 +27,17 @@ evidence about one host, not a portable configuration recipe.
 
 First apply the group's [collaboration decision](../assets/optional/cross-repo/specs/cross-repo.md#decide-whether-collaboration-is-needed);
 entry from a single code repository defaults to local progress by the current agent. For tasks
-that qualify, use the installed group's HERDR.md to select Herdr automatically when running
-inside usable Herdr, unless the user opts out or forbids delegation/new
-tabs. Adoption of that rule authorizes task-scoped member tabs without another Herdr request;
-it does not authorize unrelated tasks or native subagents. Outside Herdr or when its runtime is
+that qualify and have neither an explicit alternative choice nor candidate Paseo context, use
+the installed group's HERDR.md to select Herdr automatically when running inside usable Herdr,
+unless the user opts out or
+forbids delegation/new tabs. Adoption of that rule authorizes task-scoped member tabs without
+another Herdr request; it does not authorize unrelated tasks or native subagents. Outside Herdr or when its runtime is
 unavailable/incompatible, continue the ordinary cross-repository workflow and report the fallback.
+
+With no explicit backend choice, a present `PASEO_AGENT_ID` first follows
+[Paseo context verification](paseo.md#install-and-select). Verified, usable Paseo context selects
+Paseo before Herdr; unverifiable context requires the ordinary-workflow fallback. An explicit
+Herdr task choice or adopted group default still takes precedence over environment routing.
 
 Read the release-matched `herdr --skill` if not already loaded. Verify `HERDR_ENV=1`, runtime
 compatibility and installed syntax. The detailed selection and workspace rules live in the

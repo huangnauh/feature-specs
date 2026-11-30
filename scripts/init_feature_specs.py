@@ -31,6 +31,11 @@ def parse_args() -> argparse.Namespace:
         help="Include optional Herdr member-tab tooling (requires --cross-repo).",
     )
     parser.add_argument(
+        "--paseo",
+        action="store_true",
+        help="Include optional Paseo native-agent guidance (requires --cross-repo).",
+    )
+    parser.add_argument(
         "--repo",
         action="append",
         default=[],
@@ -45,6 +50,8 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     if args.herdr and not args.cross_repo:
         parser.error("--herdr requires --cross-repo")
+    if args.paseo and not args.cross_repo:
+        parser.error("--paseo requires --cross-repo")
     if args.repo and not args.cross_repo:
         parser.error("--repo requires --cross-repo")
     if args.cross_repo and not args.repo:
@@ -90,6 +97,8 @@ def main() -> int:
         asset_roots.append((skill_root / "assets" / "optional" / "cross-repo", Path(".")))
         if args.herdr:
             asset_roots.append((skill_root / "assets" / "optional" / "herdr", Path(".")))
+        if args.paseo:
+            asset_roots.append((skill_root / "assets" / "optional" / "paseo", Path(".")))
         files[Path("repositories.json")] = (
             json.dumps(repositories, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         ).encode("utf-8")

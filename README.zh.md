@@ -166,9 +166,33 @@ python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --age
 模型不支持 `max` 但支持 `xhigh` 时由 Claude CLI 降为 `xhigh`；更低档位及环境覆盖规则见
 [Herdr 指南](references/herdr.md)。复用已有会话时不改变 effort；显式传入启动覆盖项会报错并保留会话。
 
-安装后，Agent 先判断任务是否满足协作触发条件，再检测 `HERDR_ENV=1` 及 CLI/server 是否可用兼容，按任务需要打开或复用成员 tab；
-用户明确禁用时优先遵从，其他环境沿用普通跨仓流程。在 Herdr 中让 skill 初始化仓库组时默认包含 `--herdr`；
+安装后，Agent 先判断任务是否满足协作触发条件；未明确选择其他后端且不存在待核验的 Paseo 上下文时，再检测 `HERDR_ENV=1`
+及 CLI/server 是否可用兼容，按任务需要打开或复用成员 tab。用户明确禁用时优先遵从，其他环境沿用普通跨仓流程。
+在 Herdr 中让 skill 初始化仓库组且未选择其他后端、也不存在待核验的 Paseo 上下文时，默认包含 `--herdr`；
 直接运行初始化器仍由显式参数决定输出。
+
+### 可选 Paseo 成员 agent
+
+在跨仓初始化命令中增加 `--paseo`，生成使用 Paseo 原生 agent 的 `PASEO.md`：
+
+```bash
+python3 scripts/init_feature_specs.py /path/to/group-workspace --cross-repo --paseo \
+  --repo api=../service-api --repo worker=../worker
+```
+
+可以同时传入 `--herdr --paseo` 安装两个选项。任务中的显式选择优先于仓库组默认，两者都优先于环境自动选择。
+没有显式选择时，Agent 检测到 `PASEO_AGENT_ID` 后，会向选定的本地 daemon 做只读查询；核对完整 ID、会话启动目录、
+未归档状态及原生操作可用性后，对需要协作的任务自动选择 Paseo，优先于 Herdr，无需再次指定。
+上下文无法核验时回退到普通流程。识别环境本身不触发协作，也不覆盖用户禁用委派等约束。
+
+在已授权的仓库组初始化中，skill 自动选择 Paseo 后默认包含 `--paseo`；直接调用初始化器仍由显式参数决定输出，
+不探测运行环境。
+
+指南通过原生 `paseo run/send/inspect/wait` 操作成员 agent，用组和成员标签识别受管理会话，明确指定成员 checkout，
+复用已有对话，并在完成或超时后保留 agent 和 workspace。Provider 配置由 Paseo 管理，不复用 Herdr 的 shell
+前置命令和原生参数；无需新增控制脚本。接入步骤见 [Paseo 指南](references/paseo.md)。
+目前核对了 Linux 上 Paseo 0.17.4 的 CLI 契约，并在真实本地 Claude 会话中验证了上下文识别和选择决策；
+未覆盖成员实际派发、写权限或其他 provider，实际范围见[交付记录](specs/20261130-paseo-selection/plan.md)。
 
 ## 仓库结构
 
@@ -186,12 +210,14 @@ feature-specs/
 │   ├── optional/
 │   │   ├── exploration.md       # 可选的有界探索模板
 │   │   ├── cross-repo/          # 可选协调文件及独立启动脚本
-│   │   └── herdr/               # 可选成员 tab 指南、配置与工具
+│   │   ├── herdr/               # 可选成员 tab 指南、配置与工具
+│   │   └── paseo/               # 可选原生成员 agent 指南
 │   └── demo/zh-CN/               # 中文初始化示例（非权威）
 ├── references/
 │   ├── evidence-model.md         # 认知标签、未知分类、证据类别
 │   ├── cross-repo.md             # 按需读取的仓库组接入及修复规则
-│   └── herdr.md                  # 可选 Herdr 接入与会话保留规则
+│   ├── herdr.md                  # 可选 Herdr 接入与会话保留规则
+│   └── paseo.md                  # 可选 Paseo 选择与原生 agent 操作
 ├── scripts/init_feature_specs.py # 安全的项目/协调工作区初始化器
 └── tests/
     ├── test_initialization.py    # 初始化器与生成后启动脚本的行为验证
@@ -240,7 +266,7 @@ feature-specs/
 
 ## 验证
 
-使用 Python 3.9+ 执行初始化器、生成后启动脚本及可选 Herdr 工具的行为测试：
+使用 Python 3.9+ 执行初始化器（含 Paseo 安装）、生成后启动脚本及可选 Herdr 工具的行为测试：
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -248,6 +274,7 @@ python3 -m unittest discover -s tests -v
 
 测试使用临时本地 checkout 及替身 Codex/Herdr 可执行文件，验证文件行为、原生参数、准备顺序、
 会话复用和失败后保留；不代表 Agent 决策、实际沙箱权限或真实集成链路已通过验证。
+Paseo 测试覆盖可选安装与两种选项共存，不覆盖原生 agent 的实际运行。
 
 ## 文档
 
@@ -260,6 +287,7 @@ python3 -m unittest discover -s tests -v
 | [references/evidence-model.md](references/evidence-model.md) | 证据与决策模型 |
 | [references/cross-repo.md](references/cross-repo.md) | 可选仓库组工作流接入 |
 | [references/herdr.md](references/herdr.md) | 可选 Herdr 成员 tab |
+| [references/paseo.md](references/paseo.md) | 可选 Paseo 原生成员 agent |
 
 中文初始化形态可参考 [assets/demo/zh-CN/](assets/demo/zh-CN/)，
 其中 `specs/README.md` 与 `AGENTS.md` 为示例，不替代 `assets/specs/` 语义真源。
