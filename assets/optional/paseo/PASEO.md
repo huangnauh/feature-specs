@@ -72,27 +72,58 @@ match. Do not import, relabel or send group tasks to those sessions.
 
 Reuse this group's existing member agent and conversation across features. Multiple matches,
 a mismatched cwd/provider, running work, errors or pending permissions need inspection before
-dispatch. Do not automatically create another agent to bypass them. A new model, thinking level
-or provider request applies to a new agent; clarify a conflict with an existing conversation
-instead of changing, restarting or duplicating it automatically.
+dispatch. Do not automatically create another agent to bypass them. Launch defaults, including
+inherited mode, model and thinking, apply only to a new agent. Keep an existing conversation's
+settings; clarify an explicit conflicting request instead of changing, restarting or duplicating
+it automatically. Later coordinator-setting changes do not propagate to retained members.
 
 ## Create an absent member agent
 
-Only after successful discovery establishes absence, create a native agent in a new local
-workspace at the member's existing checkout:
+Only after successful discovery establishes absence, resolve the new agent's launch settings.
+Explicit task settings take precedence over adopted group settings. For each setting without
+an explicit choice, inherit from the verified coordinating Paseo agent on the selected daemon.
+Re-inspect that agent just before creation; do not copy values from another session or stale
+launch instructions. Use its `Provider` unless the task/group explicitly selects another one.
 
 ```bash
-paseo run --new-workspace local --cwd '<absolute-member-checkout>' --provider codex \
-  --title 'fs:api:codex' --label 'feature-specs.group=<absolute-coordination-root>' \
+paseo inspect "$PASEO_AGENT_ID" --json
+paseo provider models <selected-provider> --thinking --json
+```
+
+- Mode: use the coordinator's current `Mode` as `--mode <mode-id>`. Check its exact ID against
+  `AvailableModes` or `paseo agent mode <coordinator-id> --list --json` for the same provider.
+- Model: use its effective `Model` as `--model <model-id>` and validate the ID in the selected
+  provider's model catalog. An explicit model choice overrides only this inherited setting.
+- Thinking: use its effective `Thinking` as `--thinking <id>` only when that ID is supported by
+  the resolved member model. Recheck compatibility after an explicit model override.
+
+Inspect output can contain display fallbacks: `Model: "-"` is not a model ID; `Mode: "default"`
+and `Thinking: "auto"` are not necessarily selectable IDs. Pass `default` or `auto` only when
+the corresponding catalog advertises that ID. For a confirmed automatic/unset thinking setting,
+omit `--thinking` to retain automatic selection; for a provider with no modes, omit `--mode`.
+If a required inherited value is unknown or unsupported, report it and resolve that setting
+before creation rather than silently substituting provider defaults or lowering thinking.
+Do not translate mode/model/thinking IDs across providers. An explicit different provider needs
+its own compatible settings or an explicit choice to use its defaults. When Paseo is explicitly
+selected without a candidate `PASEO_AGENT_ID`, there is no coordinator to inherit from; use explicit
+task/group settings or the selected provider's defaults and report that inheritance is unavailable.
+A present but unverifiable ID follows the selection fallback above and does not authorize creation.
+
+Create the agent in a new local workspace at the member's existing checkout. Replace the resolved
+setting placeholders below with validated IDs, omitting flags only for the cases described above:
+
+```bash
+paseo run --new-workspace local --cwd '<absolute-member-checkout>' --provider '<selected-provider>' \
+  --mode '<resolved-mode-id>' --model '<resolved-model-id>' --thinking '<resolved-thinking-id>' \
+  --title 'fs:api:<selected-provider>' --label 'feature-specs.group=<absolute-coordination-root>' \
   --label 'feature-specs.repo=api' --no-wait --json \
   '<authorized task, member navigation, group rules, feature and delivery-record paths, and gates>'
 ```
 
-Use `--provider claude` for an available Claude provider. An explicitly requested model can be
-passed as `--model <model-id>` for a new agent. Inspect `paseo provider models <provider> --thinking --json`
-for available model and thinking IDs before passing `--thinking <id>`; do not translate Herdr's
-native arguments or Claude effort defaults mechanically into Paseo options. Omit overrides when
-none were requested so the selected provider's defaults apply.
+Use available provider IDs such as `codex` or `claude`. These inherited values must be passed
+explicitly: Paseo 0.17.4's `run` path does not copy the caller's mode/model/thinking configuration.
+Do not translate Herdr's native arguments or Claude effort defaults mechanically into Paseo
+options.
 
 Explicit `--new-workspace local` matters: a bare `--cwd` can lose to the caller's or inherited
 workspace, and `--workspace <id>` uses that workspace's directory. Do not place member agents in
@@ -100,9 +131,10 @@ the coordination workspace merely to group their views. This command creates a l
 for the existing checkout; it does not request a Git worktree. Within Paseo, the new agent may
 also appear as a child of the calling agent; that relationship does not replace the group labels.
 
-Retain the returned `agentId`, then inspect its cwd/provider/state. If creation fails or its
-outcome is uncertain, inspect inventory and workspaces before retrying. Do not repeat a task just
-because the command failed to return its expected response.
+Retain the returned `agentId`, then inspect its cwd/provider/state and effective mode/model/thinking.
+Check them against the resolved launch choices; investigate any mismatch before further dispatch.
+If creation fails or its outcome is uncertain, inspect inventory and workspaces before retrying.
+Do not repeat a task just because the command failed to return its expected response.
 
 The initial task follows [project-tab autonomy](specs/cross-repo.md#project-tabs-and-autonomous-progress).
 It supplies the outcome, navigation, authorized scope and gates from accepted specs rather than

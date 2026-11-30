@@ -189,10 +189,12 @@ python3 scripts/init_feature_specs.py /path/to/group-workspace --cross-repo --pa
 不探测运行环境。
 
 指南通过原生 `paseo run/send/inspect/wait` 操作成员 agent，用组和成员标签识别受管理会话，明确指定成员 checkout，
-复用已有对话，并在完成或超时后保留 agent 和 workspace。Provider 配置由 Paseo 管理，不复用 Herdr 的 shell
+新成员默认继承已核验主 agent 的 provider、mode、模型和 thinking；任务或仓库组的显式配置优先。
+指南将解析后的配置通过 CLI 参数传入，并检查 provider 与模型是否支持。已有成员沿用原会话配置，
+完成或超时后保留 agent 和 workspace。Provider 配置由 Paseo 管理，不复用 Herdr 的 shell
 前置命令和原生参数；无需新增控制脚本。接入步骤见 [Paseo 指南](references/paseo.md)。
 目前核对了 Linux 上 Paseo 0.17.4 的 CLI 契约，并在真实本地 Claude 会话中验证了上下文识别和选择决策；
-未覆盖成员实际派发、写权限或其他 provider，实际范围见[交付记录](specs/20261130-paseo-selection/plan.md)。
+真实会话验证未覆盖启动配置继承、成员实际派发、写权限或其他 provider，实际范围见[交付记录](specs/20261130-paseo-selection/plan.md)。
 
 ## 仓库结构
 

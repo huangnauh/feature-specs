@@ -47,6 +47,12 @@ native `run`, `send`, `inspect`, `wait` and `logs` commands without another cont
 `repositories.json` remains the only member path map. One managed agent advances each participating
 project; existing conversations, personal sessions and other groups stay separate.
 
+For a new member, follow the installed guide's [launch-setting resolution](../assets/optional/paseo/PASEO.md#create-an-absent-member-agent):
+explicit task/group settings take precedence; otherwise inherit the verified coordinator's current
+mode, effective model and thinking and pass the resolved values through native CLI flags. Existing
+conversations retain their settings. The guide handles automatic/unset values and incompatible
+provider/model choices without inventing IDs or silently replacing inherited values.
+
 Use the selected local daemon's provider configuration and verify instruction loading and write
 permissions. Herdr's shell commands, native CLI flags and Claude effort defaults are not a Paseo
 profile. Do not copy machine credentials or silently relax provider permissions during adoption.
@@ -67,6 +73,12 @@ links the owning live evidence and its limits. This covers read-only context che
 decisions, not member dispatch, write permissions, queueing or other providers. Initialization
 tests cover safe optional installation and coexistence. Check installed capabilities and record
 actual versions/results during live adoption.
+
+The installed 0.17.4 `run`, `inspect` and `provider models` source also establishes the explicit
+launch-setting contract: `run` forwards supplied mode/model/thinking values, while its server
+creation path resolves provider configuration without a parent. `inspect` exposes current mode,
+effective model and thinking, with display fallbacks; model catalogs expose thinking IDs per model.
+These are static source checks, not live validation of inherited member settings.
 
 Firstmate's older local records supplied useful evidence about inherited markers, terminal IDs
 and retained-state risks. Their 0.8/0.9 terminal path and macOS deployment limits do not establish

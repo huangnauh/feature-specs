@@ -215,12 +215,15 @@ During authorized agent-assisted group setup, verified Paseo routing includes `-
 default. Direct initializer calls still require explicit flags and do not probe the environment.
 
 The guide uses native `paseo run/send/inspect/wait` operations, group/member labels and explicit
-member-checkout placement. It reuses managed conversations and retains agents/workspaces after
-work or timeout. Paseo owns provider configuration; Herdr's shell setup and native arguments
-are not reused. No additional control helper is installed. See [Paseo adoption](references/paseo.md).
+member-checkout placement. New members default to the verified coordinator's provider, mode,
+model and thinking, with explicit task/group settings taking precedence. The guide passes resolved
+settings as CLI flags and checks provider/model compatibility. It reuses managed conversations
+with their existing settings and retains agents/workspaces after work or timeout. Paseo owns
+provider configuration; Herdr's shell setup and native arguments are not reused. No additional
+control helper is installed. See [Paseo adoption](references/paseo.md).
 The CLI contract was checked against 0.17.4 on Linux. A live local Claude session verified context
-recognition and routing decisions; member dispatch, write permissions and other providers remain
-outside that evidence. See the [delivery record](specs/20261130-paseo-selection/plan.md).
+recognition and routing decisions; inherited launch settings, member dispatch, write permissions
+and other providers remain outside that live evidence. See the [delivery record](specs/20261130-paseo-selection/plan.md).
 
 ## Repository layout
 
