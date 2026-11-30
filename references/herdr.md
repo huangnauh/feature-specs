@@ -81,6 +81,12 @@ before resubmitting; a task may already have executed. Idle/done is an interacti
 acceptance result. Write real progress to the member delivery owner and combined results to the
 overall plan, with navigation links and without an extra runtime status file.
 
+For Claude, validate the effective member instruction entry and navigation using the
+[group adoption rules](cross-repo.md#initialize-the-coordination-files). Native discovery,
+existing imports and existing symlinks are separate entry paths. Adding the coordination root
+with `--add-dir` does not automatically load its `AGENTS.md`; the member must follow its local
+navigation to group rules. Preserve existing symlinks and edit their targets when adapting guidance.
+
 ## Validate adoption
 
 Verify local progress links, dry-run output, preparation order, selected cwd and retained IDs.

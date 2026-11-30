@@ -83,6 +83,11 @@ the autonomy rules. Verification gates and evidence owners come from the authori
 include only missing context or explicit overrides in the prompt. Resolve unclear project
 responsibilities before implementing the affected change.
 
+For Claude, check the member's effective native/import/symlink entry using the
+[Claude adoption rules](README.md#claude-code). The member's local navigation must lead to the
+relevant group rules and authoritative record; adding the coordination directory with `--add-dir`
+does not automatically load its `AGENTS.md`. Preserve existing symlinks and edit their targets.
+
 The helper waits for a submitted prompt to settle, bounded by `--timeout-ms` (default 60000).
 It forwards the supplied prompt without injecting these instructions. A returned idle/done state
 is not proof of feature acceptance; inspect the result and actual verification evidence.

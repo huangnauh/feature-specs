@@ -51,6 +51,36 @@ The launcher grants the mapped checkouts write access alongside this workspace. 
 still depends on the host's permission policy; inspect the resulting session status. Additional
 write roots do not load member instructions: read the applicable member guidance for the task.
 
+### Claude Code
+
+Use a current Claude Code version and confirm native `AGENTS.md` support is available and the
+entry actually loads; the version number alone is insufficient. Check the effective
+instruction-loading policy. Default discovery can prefer a `CLAUDE.md`, `.claude/CLAUDE.md`, or
+`CLAUDE.local.md` in the project or its ancestors. Existing `CLAUDE.md` imports of `AGENTS.md` and
+valid `CLAUDE.md -> AGENTS.md` symlinks remain supported and are deduplicated; preserve them and
+edit the symlink target when updating shared rules. If a mixed project's Claude entry omits the
+shared rules, repair its entry or select `claude-md-and-agents-md` in the user's Project
+instructions setting. That setting is not honored in project/local settings. See the
+[official loading rules](https://code.claude.com/docs/en/memory#agents-md).
+If native loading is unavailable, preserve an existing import/symlink entry or establish an
+appropriate project entry within the authorized adoption scope before relying on its rules.
+
+From this workspace root, pass each checkout from `repositories.json` as a separate argument:
+
+```bash
+claude --add-dir '../service-api' --add-dir '../worker' --add-dir '../deploy'
+```
+
+Adapt these example paths to the member map; relative paths resolve from this workspace root.
+Update the manual arguments when the map changes and inspect effective access in the session.
+Use `/context all` to inspect loaded instruction files. `--add-dir` does not automatically load
+an added directory's `AGENTS.md`: the coordinator reads applicable member rules explicitly, and
+member sessions follow their local navigation to the relevant group rules and delivery record.
+
+To invoke `/feature-specs`, install the skill in a Claude-discoverable location, such as
+`~/.claude/skills/feature-specs/`. An installation under `~/.agents/skills` alone is not a
+Claude installation. The generated workspace itself remains independent of the skill's path.
+
 The initializer does not initialize Git, edit member repositories, or migrate existing features.
 Initialize a separate Git repository here if this is a new coordination repository. Review and
 version the generated files and member navigation through the group's normal process.

@@ -117,6 +117,20 @@ python3 scripts/start_codex.py --dry-run
 python3 scripts/start_codex.py
 ```
 
+For current Claude Code with native `AGENTS.md` support, run from the same workspace root with
+one `--add-dir` per mapped member, for example:
+
+```bash
+claude --add-dir '../service-api' --add-dir '../worker' --add-dir '../deploy'
+```
+
+Confirm native support is actually available; a new version alone does not establish loading.
+Keep these manual arguments aligned with `repositories.json`. Existing `CLAUDE.md` imports or
+symlinks to `AGENTS.md` can remain. Check the effective loading policy, loaded context and skill
+installation using the [Claude adoption instructions](references/cross-repo.md#initialize-the-coordination-files).
+Directory access does not automatically load member/group instructions; follow the applicable
+entry and local cross-repository navigation.
+
 Routine work then follows the group's local guidance. The workspace and launcher operate without
 access to the skill installation or any particular existing coordination repository.
 

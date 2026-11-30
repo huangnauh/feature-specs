@@ -18,9 +18,12 @@
   [project-tab autonomy](specs/cross-repo.md#project-tabs-and-autonomous-progress): progress from
   accepted specs within the authorized scope without per-task dispatch, and clarify unclear
   project responsibilities before implementing the affected change.
-- Before working in a member checkout, read its root and target-path `AGENTS.md` /
-  `AGENTS.override.md` guidance. Added write roots do not replace instruction discovery, and this
-  workspace's coordination rules do not replace member engineering rules.
+- Before working in a member checkout, read the instructions applicable to the current agent and
+  target path, respecting their scope, overrides and imports. Discover the relevant `AGENTS.md`,
+  agent-specific override files, and Claude instructions/rules when applicable; do not concatenate
+  every existing instruction file. Member sessions must follow local cross-repository navigation
+  to the relevant group rules and authoritative delivery record. Added write roots do not replace
+  instruction discovery, and this workspace's rules do not replace member engineering rules.
 - Preserve existing feature ownership and document roles. Choose new feature ownership by
   [requirements and delivery responsibilities](specs/cross-repo.md#ownership). Workspace-owned features keep
   their overall requirements, shared contracts, and combined delivery in this workspace;

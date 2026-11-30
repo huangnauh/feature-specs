@@ -110,6 +110,18 @@ python3 scripts/start_codex.py --dry-run
 python3 scripts/start_codex.py
 ```
 
+支持原生 `AGENTS.md` 的新版 Claude Code 可从同一工作区根目录启动，每个映射成员使用独立的
+`--add-dir` 参数，例如：
+
+```bash
+claude --add-dir '../service-api' --add-dir '../worker' --add-dir '../deploy'
+```
+
+先确认原生支持在实际会话中可用，不能仅凭版本号认定已加载。手动参数需随 `repositories.json` 更新。
+已有 `CLAUDE.md` 导入或指向 `AGENTS.md` 的软链接可以保留。
+按 [Claude 接入说明](references/cross-repo.md#initialize-the-coordination-files)检查实际加载策略、
+会话上下文和 skill 安装。目录授权不自动加载成员或群组指引；仍需沿适用入口和本地跨仓导航读取规则。
+
 日常工作遵循该组已经落地的规则。生成的工作区和启动脚本不依赖 skill 安装位置，也无需参考某个既有协调仓库。
 
 成员导航需要链接“功能 → 本仓职责 → 本仓交付记录或整体计划中的本仓切片 → 整体功能”。
