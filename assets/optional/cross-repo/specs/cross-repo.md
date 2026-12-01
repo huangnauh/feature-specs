@@ -65,23 +65,52 @@ and follow the applicable authorization and responsibility-clarification rules. 
 cross-repository responsibilities remain evidence; entering from one repository does not cancel
 them or relocate the authoritative specs.
 
-Apply this decision before Herdr/Paseo selection or other agent orchestration. Honor explicit
-task-level or adopted group backend choices before automatic environment routing; the optional
-local `PASEO.md` verifies candidate Paseo context and selects it automatically before Herdr when
-no explicit choice exists. Unverifiable Paseo context requires reporting the ordinary-workflow
-fallback. With no candidate context, optional `HERDR.md` supplies its environment rule.
-Environment recognition itself does not authorize dispatch.
+Apply this decision before [backend selection](#select-a-collaboration-backend) or other agent
+orchestration. Environment recognition itself does not authorize dispatch.
+
+## Select a collaboration backend
+
+This section owns backend selection and failure handling. Herdr and Paseo are peer alternatives.
+Their optional local guides, `HERDR.md` and `PASEO.md`, each own the backend's runtime-readiness,
+context/identity, member-discovery, and launch checks. Use the bundled guide during setup and the
+project-local guide for an adopted group.
+
+After the collaboration decision, honor user limits such as no delegation or no new tabs, then
+choose the applicable case:
+
+| Condition | Selection |
+| --- | --- |
+| The current task explicitly chooses a backend | Use that backend, overriding the group default. |
+| No task choice, but the group has an adopted backend default | Use the group default. |
+| No task/group choice, and `PASEO_AGENT_ID` is present | Use Paseo only after its guide's context and runtime checks succeed. |
+| No task/group choice, no candidate Paseo context, and `HERDR_ENV=1` | Use Herdr only after its guide's context and runtime checks succeed. |
+| No backend is selected | Continue the ordinary workflow within existing authorization. |
+
+These are selection cases, not a retry order. Context precedence only resolves automatic selection;
+it does not make either backend a standby. Once a backend is chosen or its candidate context is
+being checked, a failed context check, unavailable/incompatible runtime, or missing prerequisite
+ends that backend path. Report the limitation and continue the ordinary workflow where possible;
+record a blocker for work that still requires the selected backend. Do not probe or dispatch
+through the other backend after failure. A later explicit user choice can select another backend.
+Resolve conflicting explicit choices before dispatch rather than running both for the same task.
+
+Automatic selection under these adopted rules needs no additional backend-specific request. It
+authorizes task-scoped member agents, not unrelated work or native subagents. During authorized
+group setup, include the selected option, `--herdr` or `--paseo`. Both options may be installed
+when requested; installation alone does not start collaboration. The initializer always takes
+explicit flags and never probes or operates a runtime. Missing optional guidance belongs to
+authorized setup/repair, not routine reinitialization.
 
 ## Project tabs and autonomous progress
 
-Use tabs and agents created for this group as its project development tabs. Reuse the group's
-existing member agent across tasks and features; when none exists, create a group-managed tab.
+Use the selected backend's group-managed sessions for project development. Reuse the group's
+existing member agent across tasks and features; when none exists, create one through that backend.
 Keep sessions opened independently by the user or another group separate, even if their checkout
 and agent kind match. Do not adopt those sessions or dispatch group tasks to them. An occupied or
 blocked group agent requires inspection rather than falling back to a user's separate session.
 
-By default, one group-managed tab advances each participating project within this group; the
-user's separate tabs do not count toward that default. Within the user's authorized scope,
+By default, one group-managed member agent advances each participating project within this group;
+the user's separate sessions do not count toward that default. Within the user's authorized scope,
 accepted specs establish the project's work without requiring a coordinator to dispatch each task.
 
 When handing off work, provide the intended outcome, relevant specs, authorization boundaries,
@@ -114,6 +143,12 @@ coordination questions. Routine investigation, implementation, testing, and auth
 covered by the authorized scope do not need separate prompts or coordinator approval. Project
 tabs maintain their own delivery evidence; local completion remains separate from whole-feature
 acceptance.
+
+Keep managed development agents, conversations, and backend-owned tabs/workspaces available after
+success, failure, permission waits, or timeout. Stopping, restarting, reloading, archiving, detaching,
+closing, or removing them requires explicit user instruction; permission prompts remain for the user.
+Inspect live state and results before resubmitting work after an uncertain response or timeout.
+An idle/done state describes interaction, not acceptance.
 
 ## Discover and preserve conclusions
 

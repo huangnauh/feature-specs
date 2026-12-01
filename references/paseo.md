@@ -1,7 +1,6 @@
 # Optional Paseo adoption
 
-Read this when adding or selecting Paseo for cross-repository member work, or when a present
-`PASEO_AGENT_ID` suggests the current interaction is inside Paseo. Existing groups use
+Read this when adopting Paseo for cross-repository member work. Existing groups use
 their local `PASEO.md` and member navigation. The [cross-repository workflow](cross-repo.md)
 continues to own collaboration decisions, feature ownership and evidence.
 
@@ -16,47 +15,19 @@ python3 scripts/init_feature_specs.py <workspace> --cross-repo --paseo --repo ap
 This installs `PASEO.md` with native-agent operations. `--herdr --paseo` can install both options;
 neither flag runs a backend. For an adapted group, copy the missing optional guide and merge
 its routing into existing entry points instead of overwriting local guidance with initialization.
-Localize the guide to the group's established language.
+Follow the [existing-group adoption rules](cross-repo.md#initialize-the-coordination-files) to
+merge required shared policy sections before updating the guide. Localize it to the group's language.
 
-Apply the collaboration decision and user limits before dispatch. Backend precedence is an
-explicit task choice, an adopted group default, verified Paseo session context, then Herdr's
-environment rule. Without an explicit choice, a present `PASEO_AGENT_ID` calls for read-only
-verification under [Select Paseo](../assets/optional/paseo/PASEO.md#select-paseo): inspect that
-full ID on the selected local daemon, check its launch context and confirm native operations
-are usable. A verified Paseo context automatically selects Paseo for qualifying collaboration,
-without asking the user to name the backend again. Environment recognition itself neither
-requires nor initiates collaboration.
-
-During authorized group setup, include `--paseo` when explicitly or automatically selected.
-For an existing group, use its installed guide; missing optional files belong to authorized
-setup/repair, not automatic reinitialization during routine work. The initializer still requires
-explicit flags and never probes the runtime.
-
-Inherited markers are candidate context, not a member target or proof of a unique current
-process identity. A present but unverifiable Paseo context, or an unavailable selected runtime,
-requires reporting the ordinary-workflow fallback; do not silently dispatch through Herdr or
-another backend, or start a daemon. With no candidate Paseo context and no explicit choice,
-Herdr's environment rule remains available. Installing both guides does not authorize running
-both backends for the same member task.
+Apply the shared [backend-selection policy](../assets/optional/cross-repo/specs/cross-repo.md#select-a-collaboration-backend)
+for automatic context selection, setup scope, and failure handling.
 
 ## Operate through native agents
 
-Follow the installed [PASEO.md asset](../assets/optional/paseo/PASEO.md) for group/member labels,
-discovery, local-workspace placement, provider choice, follow-up and retention. It uses Paseo's
-native `run`, `send`, `inspect`, `wait` and `logs` commands without another control helper.
-`repositories.json` remains the only member path map. One managed agent advances each participating
-project; existing conversations, personal sessions and other groups stay separate.
-
-For a new member, follow the installed guide's [launch-setting resolution](../assets/optional/paseo/PASEO.md#create-an-absent-member-agent):
-explicit task/group settings take precedence; otherwise inherit the verified coordinator's current
-mode, effective model and thinking and pass the resolved values through native CLI flags. Existing
-conversations retain their settings. The guide handles automatic/unset values and incompatible
-provider/model choices without inventing IDs or silently replacing inherited values.
-
-Use the selected local daemon's provider configuration and verify instruction loading and write
-permissions. Herdr's shell commands, native CLI flags and Claude effort defaults are not a Paseo
-profile. Do not copy machine credentials or silently relax provider permissions during adoption.
-Remote daemon paths require separate mapping and are outside this integration.
+Follow the group's installed `PASEO.md`; the bundled [guide](../assets/optional/paseo/PASEO.md)
+supplies the setup template. It owns runtime readiness, context/identity verification, member
+discovery, local-workspace placement, launch-setting inheritance, and continuation. Adoption must
+verify the member's effective instruction entry and write permissions, not merely install the file.
+The backend uses native agent commands without another control helper.
 
 ## Evidence boundary
 

@@ -5,27 +5,12 @@ development inside a usable Herdr session. Behavior is tested against Herdr 0.9.
 
 ## Select by environment
 
-First apply the [collaboration decision](specs/cross-repo.md#decide-whether-collaboration-is-needed).
-An explicit task backend choice overrides an adopted group default; both take precedence over
-automatic routing. With no explicit choice, a present `PASEO_AGENT_ID` first follows local
-`PASEO.md` context verification. Verified, usable Paseo context selects Paseo before Herdr;
-unverifiable context requires reporting the ordinary-workflow fallback. Missing optional
-guidance belongs to authorized setup/repair. An explicit Herdr choice still takes precedence
-over Paseo environment routing.
-Select this routing only when evidence establishes acceptance-critical functional,
-contract or delivery changes in another repository, or the user explicitly requests collaboration. Honor
-any user opt-out, no-delegation or no-new-tabs instruction. For a qualifying task, check
-`HERDR_ENV=1` and the installed `herdr` executable, read `herdr --skill`, then use `herdr status` to verify a running,
-compatible server. Use member tabs without requiring another mention of Herdr. This adopted rule
-is prior authorization for task-scoped member agents, not for unrelated tasks or native subagents.
-Single-repository design and implementation, explanations and navigation-only reads follow their
-ordinary workflow regardless of complexity; group membership or Herdr availability alone does not
-justify opening or dispatching another member agent.
-
-Outside Herdr, or if the CLI/server is unavailable or incompatible, continue the ordinary
-cross-repository workflow and briefly report the fallback. Do not start, restart or upgrade a
-server to satisfy automatic selection. Missing optional files are handled during authorized
-group setup/repair; routine tasks do not reinitialize the workspace.
+Apply the shared [backend-selection policy](specs/cross-repo.md#select-a-collaboration-backend)
+before using this guide. For Herdr, check `HERDR_ENV=1` and the installed `herdr` executable,
+read the release-matched `herdr --skill`, then use `herdr status` to verify a running, compatible
+server. Follow the identity and session checks below before controlling a workspace or member.
+Handle failed prerequisites under the shared policy; do not start, restart or upgrade a server
+to satisfy automatic selection.
 
 ## Open a member
 
@@ -75,10 +60,9 @@ managed tab's agent kind and conversation across tasks and features. If none exi
 helper to create a managed tab. User-opened sessions and other groups' tabs remain separate even
 when their checkout and agent kind match; do not adopt, relabel or prompt them for group work.
 
-By default, one managed tab advances each project within this group. User-opened tabs do not
-count toward that default, and a different agent kind does not itself justify a second managed
-tab. Ambiguous layouts, occupied shells or working/blocked group agents require inspection;
-do not fall back to a user's separate session.
+Apply the shared one-member-agent rule before invoking the helper: a different agent kind does
+not itself justify a second managed tab. Ambiguous layouts, occupied shells or working/blocked
+group agents require inspection; do not fall back to a user's separate session.
 
 Project tabs follow [project-tab autonomy](specs/cross-repo.md#project-tabs-and-autonomous-progress).
 Accepted requirements and delivery records supply the project's authorized work. An optional
@@ -114,17 +98,14 @@ before Herdr control. Dry-run output lists the loaded `config_files` and effecti
 Keep only shared defaults in group configuration. Machine-specific proxy setup, shell functions
 and CLI workarounds belong in the host profile after local validation. Either agent may require
 different preparation on another machine; no fixed Codex/Claude proxy rule is imposed here.
-Preparation runs in the target interactive shell and completes before agent startup. The helper
-selects no model automatically; an explicit `--model` applies only to this launch. Configuration
-changes apply to new agents; an existing conversation is reused without restarting it or
-rerunning preparation.
+Preparation runs in the target interactive shell and completes before agent startup. Reusing an
+existing conversation does not rerun preparation. A subprocess in another terminal cannot configure
+that shell; do not send preparation commands into a running agent or apply one agent kind's
+preparation to another.
 
 ## Preserve continuation
 
-The helper leaves development tabs and agent conversations open after success, startup failure,
-approval prompts or timeout. It never automatically sends /quit, interrupts an agent, or closes
-panes/tabs/workspaces. The returned live IDs support inspection and later interaction.
-
-Do not submit the same task again merely because a wait timed out: inspect the retained agent and
-its output first. Approval dialogs remain for the user. Working or blocked agents do not receive
-new prompts from this helper. Reopen without `--prompt` to locate an existing conversation.
+Follow the shared [session-continuation rules](specs/cross-repo.md#project-tabs-and-autonomous-progress).
+The helper returns live pane/agent IDs for inspection and later interaction. Working or blocked
+agents do not receive new prompts from this helper. Reopen without `--prompt` to locate an
+existing conversation.

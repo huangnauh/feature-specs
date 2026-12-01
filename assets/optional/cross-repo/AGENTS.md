@@ -12,7 +12,7 @@
   [collaboration decision](specs/cross-repo.md#decide-whether-collaboration-is-needed).
   Entry from a single code repository defaults to the current agent continuing locally unless
   evidence establishes acceptance-critical changes elsewhere or the user explicitly requests collaboration.
-- Default to one group-managed tab per participating project; reuse this group's agents and keep
+- Default to one group-managed member agent per participating project; reuse this group's agents and keep
   user-opened sessions separate even when their checkout matches.
   Follow
   [project-tab autonomy](specs/cross-repo.md#project-tabs-and-autonomous-progress): progress from
@@ -34,13 +34,6 @@
 - Record actual participating revisions, dirty change scope, configuration, and test inputs for
   combined evidence. Local completion, integration verification, and deployment acceptance are
   separate claims. A later commit is a retained outcome, not a historical execution snapshot.
-- After the collaboration decision, honor an explicit task-level or adopted group backend choice.
-  With no explicit choice, a present `PASEO_AGENT_ID` calls for read-only context verification
-  under optional `PASEO.md`; verified, usable Paseo context selects it automatically before Herdr,
-  without another request. Follow that guide for native member-agent discovery, placement and
-  reuse. With no candidate Paseo context or explicit alternative choice, optional `HERDR.md`
-  selects member tabs automatically inside usable Herdr. Honor user opt-out. Unverifiable Paseo
-  context or an unavailable selected runtime requires reporting the ordinary-workflow fallback.
-  Missing optional guidance belongs to authorized setup/repair. Leave development tabs, agents
-  and their workspaces available after work or waits settle; closing them requires an explicit
-  user request.
+- Follow [backend selection](specs/cross-repo.md#select-a-collaboration-backend) for optional
+  collaboration, including environment context. Use only the selected backend's local guide for
+  runtime, identity, and session checks. Preserve sessions under the project-tab autonomy rules.

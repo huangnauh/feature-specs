@@ -147,10 +147,14 @@ design and implementation locally. Apply the
 [collaboration decision](assets/optional/cross-repo/specs/cross-repo.md#decide-whether-collaboration-is-needed)
 before opening or dispatching other member agents.
 
-Within a group, each participating project defaults to one managed tab that advances authorized
+Within a group, each participating project defaults to one managed member agent that advances authorized
 work from accepted specs, including investigation, implementation, verification and evidence-based
 corrections, without per-task dispatch. Clarify unclear project responsibilities before implementing
 the affected change. See [project-tab autonomy](assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress).
+
+Herdr and Paseo are optional peer backends. Their shared
+[selection and failure policy](assets/optional/cross-repo/specs/cross-repo.md#select-a-collaboration-backend)
+owns explicit choices, environment context, and the boundary after a backend fails.
 
 ### Optional Herdr member tabs
 
@@ -163,40 +167,9 @@ python3 scripts/open_repo_tab.py --workspace <Herdr-workspace-ID> --repo api --a
 python3 scripts/open_repo_tab.py --workspace <Herdr-workspace-ID> --repo api --agent claude --model opus
 ```
 
-The optional tool opens only the selected member, reuses this group's managed tab/conversation,
-and creates one when absent, keeping user-opened sessions separate. It can submit an explicit
-`--prompt` to a ready agent. Machine-specific shell preparation belongs in a
-host-local profile outside repositories. Success, approval, startup failure and timeout leave the development tab and
-agent open for later interaction. See [Herdr adoption](references/herdr.md).
-
-Shared defaults stay in group `herdr.json`. Host settings are loaded afterward from
-`$XDG_CONFIG_HOME/feature-specs/herdr.json` (default `~/.config/feature-specs/herdr.json`), independently
-for Codex and Claude. Each supplied field replaces the group value; `[]` clears it and omitted
-fields inherit. A new machine without this file uses group defaults. Use `--dry-run` to inspect
-effective preparation, native arguments and loaded configuration paths.
-
-To choose a model for one launch, ask the agent to open a Claude tab with that model or pass
-`--model <model>`. This overrides configured model arguments without changing configuration.
-Omitting it adds no model argument; when native arguments also omit a model, Claude uses its
-current default.
-An explicit model request is rejected if a live agent is already present; its conversation is
-retained and no task is submitted. Reopen without `--model` to continue that session.
-
-For Claude only, `--effort <level>` can also be set in conversation or on the command line.
-Explicit effort overrides native effort arguments; if neither supplies it, new Claude agents
-request `max`. Claude resolves unsupported effort to a supported lower level, including `xhigh`
-when available; see [Herdr adoption](references/herdr.md) for scope and precedence. Existing
-conversations retain their effort, and explicit launch overrides are rejected on reuse.
-
-With this integration installed, agents automatically select member tabs for tasks requiring
-collaboration under those rules when `HERDR_ENV=1` and the CLI/server are usable and compatible,
-unless an alternative backend was explicitly chosen or Paseo context requires verification under
-the rule below. Verified, usable Paseo context takes precedence over automatic Herdr routing;
-unverifiable context falls back to ordinary work.
-User opt-out takes precedence; other environments follow the ordinary workflow. Only members needed for the task
-are opened. During agent-assisted group setup in Herdr without an explicit alternative backend or
-candidate Paseo context, the skill includes `--herdr` by default; direct initializer calls still
-use the explicit flag.
+See [Herdr adoption](references/herdr.md) for setup and migration. The installed
+[runtime guide](assets/optional/herdr/HERDR.md) owns readiness and identity checks, host profiles,
+model/effort options, member discovery, and session operation.
 
 ### Optional Paseo member agents
 
@@ -207,24 +180,9 @@ python3 scripts/init_feature_specs.py /path/to/group-workspace --cross-repo --pa
   --repo api=../service-api --repo worker=../worker
 ```
 
-Use `--herdr --paseo` to make both options available. An explicit task choice overrides an adopted
-group default; both take precedence over environment routing. Without an explicit choice, a
-present `PASEO_AGENT_ID` triggers read-only verification on the selected local daemon. Once its
-full ID, launch cwd, non-archived state and native operations are verified, the agent automatically
-selects Paseo for tasks requiring collaboration, before Herdr, without another Paseo request.
-Unverifiable context falls back to ordinary work. Environment recognition itself does not
-trigger collaboration or override user limits.
-
-During authorized agent-assisted group setup, verified Paseo routing includes `--paseo` by
-default. Direct initializer calls still require explicit flags and do not probe the environment.
-
-The guide uses native `paseo run/send/inspect/wait` operations, group/member labels and explicit
-member-checkout placement. New members default to the verified coordinator's provider, mode,
-model and thinking, with explicit task/group settings taking precedence. The guide passes resolved
-settings as CLI flags and checks provider/model compatibility. It reuses managed conversations
-with their existing settings and retains agents/workspaces after work or timeout. Paseo owns
-provider configuration; Herdr's shell setup and native arguments are not reused. No additional
-control helper is installed. See [Paseo adoption](references/paseo.md).
+See [Paseo adoption](references/paseo.md) for setup and evidence. The installed
+[runtime guide](assets/optional/paseo/PASEO.md) owns readiness and identity checks, native agent
+discovery, workspace placement, launch-setting inheritance, and session operation.
 The CLI contract was checked against 0.17.4 on Linux. A live local Claude session verified context
 recognition and routing decisions; inherited launch settings, member dispatch, write permissions
 and other providers remain outside that live evidence. See the [delivery record](specs/20261130-paseo-selection/plan.md).

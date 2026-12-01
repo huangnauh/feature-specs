@@ -52,16 +52,16 @@ The optional mode installs the core `specs/README.md` and three feature template
 - `specs/cross-repo.md`: group-level ownership and combined-verification rules;
 - `scripts/start_codex.py`: standalone launcher driven by the member map.
 
-When Paseo is explicitly chosen or automatically selected from verified session context during
-authorized group setup, add `--paseo` and follow [Paseo adoption](paseo.md) for native member
-agents. With no explicit task/group choice, a present `PASEO_AGENT_ID` calls for read-only
-verification there; verified, usable Paseo context selects it before Herdr without another
-request. The flag installs `PASEO.md`. Both optional modes may be installed with `--herdr --paseo`.
-With neither an explicit alternative choice nor candidate Paseo context, during authorized group
-setup inside usable Herdr, add `--herdr` unless the user opts out; it is also available on explicit request. Follow
-[Herdr adoption](herdr.md) for environment selection, agent-specific preparation, live session
-reuse and the tab-retention contract. The initializer itself retains explicit flags and does not
-control either backend or change its output based on the invoking environment.
+For optional integrations, apply the shared
+[backend-selection policy](../assets/optional/cross-repo/specs/cross-repo.md#select-a-collaboration-backend).
+Follow [Herdr adoption](herdr.md) or [Paseo adoption](paseo.md) to install or adapt the selected
+backend during authorized setup. Direct initializer calls use explicit flags; neither optional
+mode operates a runtime during installation.
+
+For an existing group, first ensure its local `specs/cross-repo.md` provides the shared
+backend-selection and session-continuation sections required by the updated backend guide.
+Merge those policies and their entry links before copying or updating the optional guide;
+preserve adopted group choices and unrelated local rules rather than overwrite the core file.
 
 The initializer validates members and checks all target conflicts before writing. Matching files
 are unchanged; differing files or file/directory conflicts stop initialization. It does not edit
@@ -120,12 +120,8 @@ entry from one code repository defaults to the current agent continuing locally 
 establishes acceptance-critical changes elsewhere or the user explicitly requests collaboration.
 Within the authorized scope, follow the group's project-tab autonomy rules to advance this
 project's accepted specs; clarify unclear project responsibilities before implementation.
-Honor an explicit task backend choice before this group's default. With no explicit choice,
-a present PASEO_AGENT_ID calls for read-only verification under installed PASEO.md; verified,
-usable Paseo context selects it automatically before Herdr without another request. Unverifiable
-Paseo context requires reporting the ordinary-workflow fallback. With no candidate Paseo context
-or explicit alternative choice, follow HERDR.md's environment-selection rule when installed.
-Missing optional guidance belongs to authorized setup/repair, not routine reinitialization.
+For optional collaboration, follow this group's backend-selection policy in specs/cross-repo.md,
+then the selected backend's local guide for runtime, identity, and session checks.
 ```
 
 Each relevant local entry records the feature, this member's responsibility, its authoritative
@@ -181,11 +177,8 @@ For a user-requested Herdr workflow evaluation, see the bounded
 the tested coordination layout, and unresolved runtime-context limits. This is development-side
 evidence, not an installed runtime requirement or an automatic multi-agent mode.
 
-Keep shared launch defaults in the group and machine-specific agent preparation in the host
-profile described by [Herdr adoption](herdr.md). With Herdr, run
-the requested setup in the target tab's interactive shell and confirm it completed before
-starting that agent; a separate child shell cannot update the target shell's environment.
-Do not apply one agent's setup to another kind. The development-side
+Use the selected backend's guide for launch configuration and preparation. For host-local Herdr
+profile migration, follow [Herdr adoption](herdr.md). The development-side
 [local bootstrap follow-up](../explorations/20261116-herdr-agent-proxy-bootstrap.md) records this
 user's Codex/Claude preparation choices and their executed scope; they are not universal defaults.
 

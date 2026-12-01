@@ -134,9 +134,12 @@ claude --add-dir '../service-api' --add-dir '../worker' --add-dir '../deploy'
 先按[协作触发规则](assets/optional/cross-repo/specs/cross-repo.md#decide-whether-collaboration-is-needed)
 判断是否确需其他仓库参与；属于仓库组、只读依赖或少量配套修改均不自动触发协作。
 
-成员 tab 默认为项目 tab，每个参与项目在当前 group 内默认由一个受管理 tab 推进。项目 tab 在已授权范围内，
+每个参与项目在当前 group 内默认由一个受管理成员 agent 推进。成员 agent 在已授权范围内，
 依据已接受的 specs 自主探索、实现、验证、纠错并写回进度，无需逐项派发任务。若变更的负责项目或各项目职责
 不清楚，先讨论澄清，再实施该变更。详见[项目 tab 自主推进规则](assets/optional/cross-repo/specs/cross-repo.md#project-tabs-and-autonomous-progress)。
+
+Herdr 和 Paseo 是可选的并列后端。[公共选择与失败处理规则](assets/optional/cross-repo/specs/cross-repo.md#select-a-collaboration-backend)
+统一维护显式选择、环境上下文判定和选定后端失败后的处理边界。
 
 ### 可选 Herdr 成员 tab
 
@@ -149,30 +152,8 @@ python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --age
 python3 scripts/open_repo_tab.py --workspace <Herdr工作区ID> --repo api --agent claude --model opus
 ```
 
-工具只打开选定成员，优先复用当前 group 创建的受管理 tab 和会话；没有时创建，不复用用户单独打开的 agent，
-即使它使用相同 checkout。可用 `--prompt` 向就绪 agent 派发明确任务。
-本机专用的 shell 前置命令放在仓库外的主机配置中。成功、审批、启动失败或超时都保留开发 tab 和 agent，
-供后续继续交互。接入细节见 [Herdr 指南](references/herdr.md)。
-
-仓库组 `herdr.json` 只保存共享默认值；本机配置从 `$XDG_CONFIG_HOME/feature-specs/herdr.json`
-读取（默认 `~/.config/feature-specs/herdr.json`），分别配置 Codex 和 Claude。主机配置按字段覆盖，
-数组整体替换，`[]` 清除继承值，省略字段则沿用组默认值。新机器没有该文件时使用组默认值。
-可通过 `--dry-run` 查看生效的前置命令、原生参数和已加载配置路径。
-
-需要临时指定模型时，可以在对话中说“用 Opus 打开 Claude tab”，或传入 `--model <模型>`。
-该参数只覆盖本次启动的模型参数，不修改配置。不指定时不额外传模型参数；若原生参数也未指定模型，
-则使用 Claude 当前默认模型。若受管理 tab 中已有运行的 agent，工具会返回错误及保留的会话标识，
-不会派发任务；不带 `--model` 可继续原会话。
-
-仅 Claude tab 支持本次启动的 `--effort low|medium|high|xhigh|max`，也可以在对话中指定。
-优先使用显式参数，其次沿用配置中的原生 effort 参数；均未指定时请求 `max`。
-模型不支持 `max` 但支持 `xhigh` 时由 Claude CLI 降为 `xhigh`；更低档位及环境覆盖规则见
-[Herdr 指南](references/herdr.md)。复用已有会话时不改变 effort；显式传入启动覆盖项会报错并保留会话。
-
-安装后，Agent 先判断任务是否满足协作触发条件；未明确选择其他后端且不存在待核验的 Paseo 上下文时，再检测 `HERDR_ENV=1`
-及 CLI/server 是否可用兼容，按任务需要打开或复用成员 tab。用户明确禁用时优先遵从，其他环境沿用普通跨仓流程。
-在 Herdr 中让 skill 初始化仓库组且未选择其他后端、也不存在待核验的 Paseo 上下文时，默认包含 `--herdr`；
-直接运行初始化器仍由显式参数决定输出。
+安装与迁移见 [Herdr 接入说明](references/herdr.md)。安装后的[运行指南](assets/optional/herdr/HERDR.md)
+维护运行环境与身份核验、主机配置、model/effort 参数、成员发现及会话操作。
 
 ### 可选 Paseo 成员 agent
 
@@ -183,19 +164,8 @@ python3 scripts/init_feature_specs.py /path/to/group-workspace --cross-repo --pa
   --repo api=../service-api --repo worker=../worker
 ```
 
-可以同时传入 `--herdr --paseo` 安装两个选项。任务中的显式选择优先于仓库组默认，两者都优先于环境自动选择。
-没有显式选择时，Agent 检测到 `PASEO_AGENT_ID` 后，会向选定的本地 daemon 做只读查询；核对完整 ID、会话启动目录、
-未归档状态及原生操作可用性后，对需要协作的任务自动选择 Paseo，优先于 Herdr，无需再次指定。
-上下文无法核验时回退到普通流程。识别环境本身不触发协作，也不覆盖用户禁用委派等约束。
-
-在已授权的仓库组初始化中，skill 自动选择 Paseo 后默认包含 `--paseo`；直接调用初始化器仍由显式参数决定输出，
-不探测运行环境。
-
-指南通过原生 `paseo run/send/inspect/wait` 操作成员 agent，用组和成员标签识别受管理会话，明确指定成员 checkout，
-新成员默认继承已核验主 agent 的 provider、mode、模型和 thinking；任务或仓库组的显式配置优先。
-指南将解析后的配置通过 CLI 参数传入，并检查 provider 与模型是否支持。已有成员沿用原会话配置，
-完成或超时后保留 agent 和 workspace。Provider 配置由 Paseo 管理，不复用 Herdr 的 shell
-前置命令和原生参数；无需新增控制脚本。接入步骤见 [Paseo 指南](references/paseo.md)。
+安装与证据范围见 [Paseo 接入说明](references/paseo.md)。安装后的[运行指南](assets/optional/paseo/PASEO.md)
+维护运行环境与身份核验、原生成员发现、workspace 位置、启动配置继承及会话操作。
 目前核对了 Linux 上 Paseo 0.17.4 的 CLI 契约，并在真实本地 Claude 会话中验证了上下文识别和选择决策；
 真实会话验证未覆盖启动配置继承、成员实际派发、写权限或其他 provider，实际范围见[交付记录](specs/20261130-paseo-selection/plan.md)。
 

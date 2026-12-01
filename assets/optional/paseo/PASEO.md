@@ -8,13 +8,10 @@ installed CLI's help before use.
 
 ## Select Paseo
 
-First apply the [collaboration decision](specs/cross-repo.md#decide-whether-collaboration-is-needed).
-Honor no-delegation and other user limits. An explicit task backend choice overrides an adopted
-group default, and both take precedence over environment routing. If both backends are explicitly
-selected without a clear scope, resolve the choice before dispatching member agents.
-
-With no explicit choice, a present `PASEO_AGENT_ID` is a candidate signal that this interaction
-is inside Paseo. Verify it read-only on the selected local daemon:
+Apply the shared [backend-selection policy](specs/cross-repo.md#select-a-collaboration-backend)
+before using this guide. When context verification is required for automatic selection or
+coordinator-setting inheritance, inspect the candidate `PASEO_AGENT_ID` read-only on the selected
+local daemon:
 
 ```bash
 paseo inspect "$PASEO_AGENT_ID" --json
@@ -22,20 +19,14 @@ paseo inspect "$PASEO_AGENT_ID" --json
 
 Require a successful lookup, the exact full `Id`, `Archived: false` and a `Cwd` consistent with
 this session's launch context. Compare with `PASEO_AGENT_CWD` when available; a shell's cwd may
-have changed since launch. After the runtime checks below succeed, select Paseo automatically
-for qualifying collaboration without another Paseo request, before automatic Herdr selection.
-The caller can be running; it need not be idle. Detecting Paseo does not itself trigger delegation.
+have changed since launch. The caller can be running; it need not be idle. Runtime readiness
+requires the separate checks below.
 
 These variables can reach descendant processes, so a verified ID may describe an enclosing
 Paseo agent rather than uniquely identify the current process. That is useful routing context;
 it does not select a member target or authorize taking over the caller. `PASEO_TERMINAL_ID` and
 `PASEO_WORKSPACE_ID` alone do not verify a native-agent caller. Use group/member discovery below
 to identify recipients.
-
-If the candidate ID cannot be verified or its context conflicts, report the limitation and
-continue the ordinary workflow; do not silently route through Herdr. With no candidate ID and
-no explicit choice, Herdr's environment rule remains available. Installing this file makes
-automatic selection available; it does not itself start collaboration.
 
 Check `paseo --version`, `paseo --json status` and the installed help for `run`, `ls`, `inspect`,
 `send`, `wait` and workspace operations. Use `paseo provider ls --json` to inspect provider
@@ -45,9 +36,8 @@ Keep the same daemon target for context verification and all subsequent operatio
 inherited from a different daemon does not establish context on the selected one.
 Remote daemon checkout mapping is outside this guide.
 
-If the CLI/daemon or required native operations are unavailable, report the limitation and use
-the ordinary workflow within its existing authorization. Do not automatically start, restart or
-upgrade a daemon, switch backends, or fall back to terminal keystroke injection.
+Handle failed context or runtime checks under the shared policy. Do not automatically start,
+restart or upgrade a daemon, or substitute terminal keystroke injection for native operations.
 Sandbox process visibility can make local status report a running host daemon as stopped;
 verify on the host through the platform's permission flow before concluding it is unavailable.
 
@@ -107,7 +97,7 @@ Do not translate mode/model/thinking IDs across providers. An explicit different
 its own compatible settings or an explicit choice to use its defaults. When Paseo is explicitly
 selected without a candidate `PASEO_AGENT_ID`, there is no coordinator to inherit from; use explicit
 task/group settings or the selected provider's defaults and report that inheritance is unavailable.
-A present but unverifiable ID follows the selection fallback above and does not authorize creation.
+A present but unverifiable ID prevents member creation; apply the shared failure-handling policy.
 
 Create the agent in a new local workspace at the member's existing checkout. Replace the resolved
 setting placeholders below with validated IDs, omitting flags only for the cases described above:
@@ -140,6 +130,7 @@ The initial task follows [project-tab autonomy](specs/cross-repo.md#project-tabs
 It supplies the outcome, navigation, authorized scope and gates from accepted specs rather than
 creating a new task board. Native agents use the daemon's provider environment and permissions;
 a shell command in the coordinator and `herdr.json` preparation do not configure that process.
+Do not copy machine credentials or silently relax provider permissions during adoption.
 Verify the member's effective instruction entry, group navigation and required write access.
 For Claude, follow the [instruction-entry rules](README.md#claude-code); starting in a checkout
 does not establish that every relevant group instruction was loaded.
@@ -163,8 +154,6 @@ to a busy agent to bypass its current task. After a timeout, inspect live state,
 artifacts before resubmitting. Permission requests remain for the user rather than being
 auto-approved.
 
-Leave development agents and their workspaces available after success, failure, permission waits
-or timeout. Do not automatically stop, archive, delete, reload or detach them. Returned idle or
-completed states describe interaction, not feature acceptance. Inspect actual results and
-verification; write member progress and combined acceptance to their existing authoritative
-delivery records, with navigation links and no extra runtime status file.
+Follow the shared [session-continuation rules](specs/cross-repo.md#project-tabs-and-autonomous-progress)
+for retention and acceptance. Use returned agent/workspace IDs to inspect results and actual
+verification, then write progress to the existing authoritative delivery records.

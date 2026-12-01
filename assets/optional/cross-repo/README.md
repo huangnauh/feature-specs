@@ -27,20 +27,14 @@ Decide whether other repositories must participate using the
 [collaboration rules](specs/cross-repo.md#decide-whether-collaboration-is-needed) before opening or
 dispatching member agents.
 
-By default, each participating project advances in one group-managed tab, using accepted specs
+By default, each participating project advances through one group-managed member agent, using accepted specs
 to select and complete its authorized work. Reuse this group's agents and keep user-opened
 sessions separate. Clarify unclear project responsibilities before
 implementing the affected change. See [project-tab autonomy](specs/cross-repo.md#project-tabs-and-autonomous-progress).
 
-For tasks requiring collaboration under those rules, honor an explicit task-level or adopted
-group backend choice first. With no explicit choice, a present `PASEO_AGENT_ID` triggers read-only
-context verification under optional `PASEO.md`. Verified, usable Paseo context automatically
-selects native member agents without another request, before Herdr environment routing.
-With no candidate Paseo context or explicit alternative choice, optional `HERDR.md` selects
-member tabs automatically inside usable Herdr. User opt-out takes precedence. Unverifiable Paseo
-context or an unavailable selected runtime requires reporting the ordinary-workflow fallback.
-Missing optional guidance belongs to authorized setup/repair. Development tabs,
-agents and workspaces remain available for continuation.
+For optional Herdr or Paseo collaboration, follow the shared
+[backend-selection policy](specs/cross-repo.md#select-a-collaboration-backend), then the selected
+backend's local guide. The project-tab autonomy rules own session reuse and continuation.
 
 ## Start a coordination session
 
