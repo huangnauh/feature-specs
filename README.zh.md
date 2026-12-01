@@ -32,6 +32,9 @@
 | `Explore → Draft Design → Spike → Findings → Revise Design` | 实质未知可能否定方案 |
 | `Spike → Retrospective Design → Review → Reimplementation` | 用代码发现设计成本更低 |
 
+只读审查默认在会话中报告发现，不创建 specs、探索或报告文件。已授权的实施按范围和风险选择
+最小适用工作流，详见[项目侧审查边界](assets/specs/README.md#create-only-what-the-work-needs)。
+
 ### 事实源
 
 | 文档 | 职责 |
@@ -259,6 +262,9 @@ feature-specs/
 探索或保留的原型**不是**自动变成生产实现。`keep` 仅表示原型代码可以留下；
 在跨会话或多切片扩展前，须使对应 design 达到 `Validated`，并创建 plan
 （或项目已定义的等效交付记录）。
+
+对发生实质设计变化的交付，在现有最终验证中检查最终实现、设计与公开说明是否一致，以及
+中间方案留下的状态、适配层和约束是否仍有必要，详见[完成边界](assets/specs/README.md#completion-boundary)。
 
 ## 项目权威
 

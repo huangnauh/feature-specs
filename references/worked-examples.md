@@ -120,3 +120,41 @@ See [Evidence class](evidence-model.md#evidence-class) and
 [Evidence scope](evidence-model.md#evidence-scope). A passing fake-transport test and source
 inspection do not establish real reconnect support. The plan's gate determines completion;
 finishing the code alone does not satisfy it.
+
+## 4. Route a simplification survey into scoped delivery
+
+### Known material
+
+- User request: "Look for worthwhile simplifications; report them first."
+- In `internal/queue/queue.go`, `Queue` stores pending entries and a separate `empty` flag.
+- Inspection of every write finds that the flag mirrors queue emptiness. `Enqueue`, `Dequeue`,
+  and `Cancel` update and read both under the same lock; no distinct handoff state uses the flag.
+- The public contract covers ordering and cancellation. Existing tests exercise those behaviors,
+  but no tests or benchmarks have been run during this survey.
+
+### Poor version
+
+"Create a feature and spike, replace the queue ownership model, and report a performance improvement."
+
+### Recommended version
+
+Report one finding in the conversation: `Queue.empty` duplicates state maintained by `Enqueue`,
+`Dequeue`, and `Cancel`, requiring synchronized updates. Propose deriving emptiness from the queue
+under the existing lock, preserving the public contract. Proposed verification would exercise enqueue,
+dequeue, and cancellation sequences against public ordering and availability outcomes, rather than
+asserting private fields.
+Label the evidence as source inspection and the tests as not run; make no performance claim.
+End the review without creating files or implementing the proposal. No further findings are required.
+
+If the user then selects this local, reversible change, use `Code -> Verify`; no feature or spike
+is needed merely because a survey preceded it. If implementation was already authorized, proceed
+within that scope without another selection request. Update any existing authoritative design only
+if its facts change. A broader ownership redesign needs its own scope and evidence; run a bounded
+spike only for a material technical unknown, not to satisfy a fixed sequence.
+
+### Basis
+
+The [project workflow](../assets/specs/README.md#create-only-what-the-work-needs) separates review
+from delivery. The [design template](../assets/specs/_template/design.md) evaluates complexity
+through real callers, state, and invariants. The [completion boundary](../assets/specs/README.md#completion-boundary)
+checks the final model when design materially changes, without requiring another cleanup stage.

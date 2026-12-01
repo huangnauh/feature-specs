@@ -35,6 +35,10 @@ Smallest workflow that fits the risk:
 | `Explore → Draft Design → Spike → Findings → Revise Design` | A material unknown can invalidate the approach |
 | `Spike → Retrospective Design → Review → Reimplementation` | Code is the cheapest way to discover the design |
 
+Read-only reviews default to findings in the conversation, without creating specs, explorations,
+or report files. Authorized implementation then follows the smallest suitable workflow. See the
+[project-facing review boundary](assets/specs/README.md#create-only-what-the-work-needs).
+
 ### Fact sources
 
 | Document | Owns |
@@ -289,6 +293,10 @@ Idea → Bounded Spike → Retrospective Design → Review
 A spike or retained prototype is **not** automatically production implementation. `keep` only
 means prototype code may remain; before cross-session or multi-slice expansion, make the
 corresponding design `Validated` and create a plan (or the project’s equivalent delivery record).
+
+For material design changes, existing final verification includes checking the final implementation,
+design, and public descriptions for consistency and unnecessary remnants of intermediate approaches.
+See the [completion boundary](assets/specs/README.md#completion-boundary).
 
 ## Project authority
 

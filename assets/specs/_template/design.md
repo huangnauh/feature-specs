@@ -42,11 +42,23 @@
 - Implementation freedom: <internal choices that can vary without changing the contract>
 - Boundary adjustment: no | yes — <reason, benefit, risk, and verification>
 
+Explain added state, dependencies, and cross-module obligations through real callers and shared
+invariants. Consider whether clearer state representations, ownership, or responsibility boundaries
+can remove compensating logic; code resemblance alone does not justify a shared abstraction.
+
 ## 5. Recommended design and failure semantics
 
 <Key flow, state machine, data flow, error priority, lifecycle, and observability.>
 
+When applicable, explain when effects become visible, who owns resources after cancellation or
+timeout, which effects remain, and whether retry resumes, restarts, or repeats work. Distinguish
+cancelling an observer from cancelling active work; do not infer rollback or idempotence from an
+error or cancellation alone. Omit inapplicable prompts.
+
 ## 6. Alternatives
+
+Compare state, dependencies, coupling, and maintenance cost. Include keeping the current approach
+when it remains viable; do not invent alternatives or require a redesign without a concrete benefit.
 
 | Option | Benefit | Cost / risk | Result |
 | --- | --- | --- | --- |

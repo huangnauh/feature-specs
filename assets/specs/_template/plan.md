@@ -95,4 +95,7 @@ whether a decision or approval is missing; this status alone does not require ap
 - [ ] Every acceptance criterion links to evidence
 - [ ] Required verification is complete, or an actual blocker and residual risk are recorded
 - [ ] Compatibility and support claims stay within actual evidence scope
-- [ ] Verification, rollback, documentation, plan, and spec state are current
+- [ ] Verification, rollback, documentation, plan, and spec state reflect the final behavior
+
+For material design changes, include the [final consistency check](../README.md#completion-boundary)
+in existing final verification. Use the existing rerun triggers to decide whether tests must repeat.

@@ -47,6 +47,9 @@ separate.
 - Use `Spike -> Retrospective Design -> Review -> Reimplementation` when code is the cheapest way
   to discover the design.
 
+For read-only reviews, follow the [project workflow's review boundary](assets/specs/README.md#create-only-what-the-work-needs):
+report findings without creating delivery documents, and preserve any existing implementation authorization.
+
 ## Classify Before Exploring
 
 Classify each unknown before choosing a spike:
@@ -150,8 +153,8 @@ For complex reasoning or support claims, read
 [references/evidence-model.md](references/evidence-model.md) before writing.
 
 Read [references/worked-examples.md](references/worked-examples.md) only when an example is
-needed to apply unknown classification, formulate observable acceptance criteria, or distinguish
-partial verification from delivery completion.
+needed to classify unknowns, formulate observable acceptance criteria, distinguish partial
+verification from delivery completion, or route simplification findings into scoped delivery.
 
 ## Use Bounded Exploration Only When Needed
 
@@ -195,6 +198,7 @@ Check all of the following:
   project-defined equivalent authoritative delivery record. In the bundled specs workflow, use a
   plan; no-plan completion evidence there is limited to a local single-slice tracked change.
 - Slice completion is based on an observable outcome and a gate, not file or abstraction creation.
+- Material design changes receive the existing [final consistency check](assets/specs/README.md#completion-boundary).
 - Unknowns are classified, and unresolved material requirement decisions are neither disguised as
   technical experiments nor re-asked after the user or accepted requirements delegated them.
 - Every concluded exploration has an exit decision and no routine delivery tail.

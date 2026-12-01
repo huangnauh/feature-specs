@@ -16,6 +16,14 @@ another stable convention.
 If `plan.md` exists, `spec.md` must exist. Do not create empty review, exploration, or artifact
 directories.
 
+Read-only reviews, including simplification surveys, end with findings in the conversation by
+default; do not create a feature, exploration, or report file unless requested. State the inspected
+scope and source identity when material. For each worthwhile finding, identify the code and real
+callers, concrete maintenance cost, proposed change, behavior impact, and distinguishing verification.
+A short or empty list is valid. Stop after reporting when the request is review-only. When
+implementation is authorized, choose an existing workflow for that scope and risk; do not ask
+again for authorization already given. A review alone is not a reason to run a spike.
+
 ## Fact-source roles
 
 - `spec.md`: observable outcome, goals, constraints, non-goals, acceptance, feature state,
@@ -29,6 +37,10 @@ directories.
 
 Keep requirement changes in spec, technical changes in design, and implementation progress in
 plan. Link between documents rather than copying conclusions.
+
+For applicable failure paths, spec owns caller-visible promises and acceptance, design explains
+effect timing, resource ownership and retry semantics, and plan owns verification of those promises.
+Use only the failure scenarios relevant to the feature.
 
 Use completion evidence in a spec without a plan only for a local, single-slice tracked change that
 does not need cross-session delivery. Multi-slice, cross-session, or retained-spike delivery uses
@@ -182,3 +194,10 @@ progress.
 Complete a slice by its observable outcome and evidence gate, not by creating files, types,
 interfaces, or abstractions. Completion, compatibility, and support claims must not exceed actual
 evidence coverage.
+
+For a delivery with material design changes, check the final implementation, design, and public
+descriptions for consistency before acceptance. Check whether state, adapters, or constraints left
+by intermediate approaches still serve real callers or invariants. Apply the
+[technical-correction rules](#evidence-driven-technical-corrections) to any findings; record only
+changes to authoritative facts. Include this review in existing final verification rather than
+adding a cleanup stage or automatically repeating tests.
